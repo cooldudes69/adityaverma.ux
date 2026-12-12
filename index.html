@@ -1983,6 +1983,9 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfpg .cfp-k{font-size:13px}
 .cfpg .cfp-x{display:none}
 .cfpg .cfp-row{margin:36px 0}
+.cfpg .cs-body{padding-top:clamp(20px,3vh,36px);padding-bottom:0}
+.cfpg .cs-content{max-width:none}
+.cfpg .cs-content>:first-child{margin-top:0}
 .cfnext{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:clamp(40px,7vh,72px) 0 0;padding-top:24px;border-top:1px solid var(--line)}
 .cfnext a{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .cfnext a small{font-weight:500;color:var(--muted);font-size:13px}
@@ -6176,7 +6179,29 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     const host = document.createElement('div'); host.className = 'cs cfpg';
     host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects">' +
       tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}>${cfName(t)}</a>`).join('') + '</nav></div>';
-    cfOpen = { tile, panel, host, ph: document.createComment('panel') };
+    const head = panel.querySelector('.cfp-head');
+    // contents on the left, the project on the right, like the other case studies (wrapped once; the panel keeps it)
+    if (!panel.querySelector(':scope > .cs-body')) {
+      const wrap = document.createElement('div'); wrap.className = 'cs-body';
+      const nav = document.createElement('nav'); nav.className = 'cs-toc'; nav.setAttribute('aria-label', 'Project sections');
+      const ct = document.createElement('div'); ct.className = 'cs-content';
+      [...panel.children].forEach(c => { if (c !== head) ct.appendChild(c); });
+      wrap.append(nav, ct); panel.appendChild(wrap);
+    }
+    const pid = tile.dataset.pid, q = x => panel.querySelector(x);
+    const h5 = t => [...panel.querySelectorAll('h5')].find(h => h.textContent.trim() === t);
+    const named = sel => [...panel.querySelectorAll(sel)].map(el => [el.textContent.trim(), el]);
+    const secs = [['Overview', head]].concat(
+      pid === 'argos' ? [['My part', h5('My part')], ['Mallow, live', h5('Mallow, live')]] :
+      pid === 'tokenfall' ? [['My part', h5('My part')], ['How this was made', h5('How this was made')]] :
+      pid === 'moneymitra' ? named('.mm-ch h4').concat([['Credits', h5('Credits')]]) :
+      [['My part', h5('My part')]].concat(named('.ev-h'), [['Credits', h5('Credits')]])
+    ).filter(x => x[1]);
+    const toc = q('.cs-toc');
+    toc.innerHTML = '<p>Contents</p>' + secs.map((x, i) => `<button type="button" data-cfgo="${i}"><i>${String(i + 1).padStart(2, '0')}</i>${x[0]}</button>`).join('');
+    toc.onclick = e => { const b = e.target.closest('[data-cfgo]'); if (b) caseEl.scrollTo({ top: secs[+b.dataset.cfgo][1].getBoundingClientRect().top + caseEl.scrollTop - 84, behavior: reduce ? 'auto' : 'smooth' }); };
+    cfOpen = { tile, panel, host, ph: document.createComment('panel'), saved: [caseSecs, caseToc] };
+    caseSecs = secs.map(x => x[1]); caseToc = [...toc.querySelectorAll('button')];
     panel.before(cfOpen.ph); host.appendChild(panel);
     host.insertAdjacentHTML('beforeend', `<div class="cfnext"><a href="#work/calfus" data-cfp=""><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back to Calfus</a><a href="#work/calfus/${nx.dataset.pid}" data-cfp="${nx.dataset.pid}"><span><small>Next project</small><br>${cfName(nx)}</span>${CF_ARR}</a></div>`);
     caseBody.appendChild(host); caseBody.classList.add('cfpage');
@@ -6188,7 +6213,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   }
   function closePanel(now, keep) {
     if (!cfOpen) return;
-    const { tile, panel, ph, host } = cfOpen; cfOpen = null;
+    const { tile, panel, ph, host, saved } = cfOpen; cfOpen = null; [caseSecs, caseToc] = saved;
     ph.replaceWith(panel); host.remove(); caseBody.classList.remove('cfpage');
     tile.setAttribute('aria-expanded', 'false'); panel.querySelectorAll('video').forEach(v => v.pause());
     if (caseTitleEl && !caseTitleEl.isConnected) caseTitleEl = null;
@@ -7090,8 +7115,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 <script>
 /* MoneyMitra panel: photo mockups mapped with a homography, the 27-to-6 fold, the guide flyover, tabs, the theme slider, the journey sprites, counters and languages */
 window.initMM = root => {
-  const tile = root.querySelector('#cf-mm'); if (!tile) return;
-  const panel = tile.querySelector('[data-panel]'); if (!panel || !panel.classList.contains('mm2')) return;
+  const panel = root.querySelector('.cfp.mm2'); if (!panel) return; // it may already have been moved into its page
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, r = panel) => r.querySelector(s), $$ = (s, r = panel) => [...r.querySelectorAll(s)];
   panel.classList.add('mmjs');
