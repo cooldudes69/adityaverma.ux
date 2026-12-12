@@ -2953,10 +2953,10 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </figure>
               <div class="mk-row">
                 <figure class="mk mk-bs" data-in data-fx="flicker" data-q="0.37510,0.36652 0.62156,0.36617 0.62371,0.63197 0.37315,0.63227" data-sa=".7" data-op=".5 .5" data-fit="bottom">
-                  <div class="mk-in"><img class="mk-ph" src="case/mm/mk-busstop.webp" width="1800" height="2400" alt="A bus stop at night with a lit poster: Your money, understood in your language." loading="lazy"><div class="mk-s"><img src="case/mm/poster-lang.webp" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
+                  <div class="mk-in"><img class="mk-ph" src="case/mm/mk-busstop.webp" width="1800" height="2400" alt="A bus stop at night with a lit poster: Your money, understood in your language." loading="lazy"><div class="mk-s"><img src="case/mm/poster-lang.webp?v=3" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
                 </figure>
                 <figure class="mk mk-hl" data-in data-fx="wake" data-q="0.46267,0.20335 0.63700,0.19970 0.63537,0.80220 0.43703,0.76897" data-sa=".4621" data-r=".135" data-op=".5 .5" data-opm=".58 .5">
-                  <div class="mk-in"><img class="mk-ph" src="case/mm/mk-hand-light.webp" width="2400" height="1600" alt="A hand holding a phone open on the MoneyMitra home screen" loading="lazy"><div class="mk-s"><img src="case/mm/m-home.webp" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
+                  <div class="mk-in"><img class="mk-ph" src="case/mm/mk-hand-light.webp" width="2400" height="1600" alt="A hand holding a phone open on the MoneyMitra home screen" loading="lazy"><div class="mk-s"><img src="case/mm/m-home.webp?v=3" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
                 </figure>
               </div>
               <p class="mm-note">Mockups made for this case study, not real placements. Photos from Unsplash.</p>
@@ -7140,6 +7140,14 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     };
     btns.forEach((b, j) => b.addEventListener('click', () => { touched = true; if (state === j) return; state = j; apply(true); }));
     new ResizeObserver(lay).observe(st);
+    // belt and braces: some browsers never fire the observer when the panel opens from display:none
+    const relay = () => { if (st.clientWidth) lay(); };
+    st.addEventListener('mm:in', relay);
+    addEventListener('resize', relay);
+    addEventListener('hashchange', () => setTimeout(relay, 50));
+    document.addEventListener('click', () => { if (!laid) setTimeout(relay, 60); }, true);
+    [0, 300, 1000, 2500].forEach(t => setTimeout(relay, t));
+    wall.addEventListener('load', () => { if (!laid) relay(); }, true);
     st.addEventListener('mm:in', () => setTimeout(() => { if (touched || state === 1) return; state = 1; apply(true); }, reduce ? 0 : 1500));
   }
 
