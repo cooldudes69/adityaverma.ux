@@ -6811,6 +6811,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     initReels(caseBody);
     initAlr(caseBody);
     initEnv(caseBody);
+    if (window.initMM) initMM(caseBody);
     if (caseIO) caseIO.disconnect();
     caseIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); caseIO.unobserve(e.target); } }), { root: caseEl, threshold: .08, rootMargin: '0px 0px -5% 0px' });
     $$('.rv', caseBody).forEach(el => caseIO.observe(el));
@@ -7055,8 +7056,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 </script>
 <script>
 /* MoneyMitra panel: photo mockups mapped with a homography, the 27-to-6 fold, the guide flyover, tabs, the theme slider, the journey sprites, counters and languages */
-(() => {
-  const tile = document.getElementById('cf-mm'); if (!tile) return;
+window.initMM = root => {
+  const tile = root.querySelector('#cf-mm'); if (!tile) return;
   const panel = tile.querySelector('[data-panel]'); if (!panel || !panel.classList.contains('mm2')) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, r = panel) => r.querySelector(s), $$ = (s, r = panel) => [...r.querySelectorAll(s)];
@@ -7276,7 +7277,9 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     tabKeys(list, tabs, (k, f) => { touched = true; clearTimeout(timer); go(k, f); });
     new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; loop(); }), { threshold: .4 }).observe($('.mml-scr', ml));
   }
-})();
+};
+// the Calfus page is built when it is opened, so the panel is wired then (and now, if the page loaded straight onto it)
+initMM(document.getElementById('caseBody'));
 </script>
 </body>
 </html>
