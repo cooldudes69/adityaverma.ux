@@ -1971,7 +1971,6 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfp .mlw,.cfp .tfx{margin-top:12px}
 .cfsw-wrap{display:flex;justify-content:center;padding:6px 0 clamp(18px,3vh,30px)}
 .cfsw{flex-wrap:wrap;justify-content:center}
-.cfsw a{padding:0 14px}
 .cfsw a[aria-current="page"]{background:var(--card);box-shadow:0 1px 2px rgba(27,28,40,.06),0 6px 14px -6px rgba(27,28,40,.2)}
 /* a Calfus project opened as its own page, like any other case study */
 #caseBody.cfpage>*:not(.cfpg){display:none}
@@ -1981,6 +1980,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfpg .cfp-head{position:static;margin:0;padding:4px 0 clamp(18px,3vh,30px);background:none}
 .cfpg .cfp-head h3{margin:10px 0 0;font-size:clamp(46px,7vw,96px);font-weight:500;letter-spacing:-.04em;line-height:.96}
 .cfpg .cfp-k{font-size:13px}
+.cfp-id{display:flex;align-items:center;gap:clamp(16px,2.4vw,28px);min-width:0}
+.cfp-logo{flex:none;width:clamp(64px,8vw,96px);height:auto;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 0 0 1px rgba(27,28,40,.08),0 12px 28px -14px rgba(27,28,40,.35)}
 .cfpg .cfp-x{display:none}
 .cfpg .cfp-row{margin:36px 0}
 .cfpg .cs-body{padding-top:clamp(20px,3vh,36px);padding-bottom:0}
@@ -2847,7 +2848,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       <section class="cs-sec" data-toc="The projects">
         <h2 class="cs-h rv">What I <span class="m">actually</span> made.</h2>
         <div class="cf-grid">
-          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" data-pid="argos" aria-label="Open Argos">
+          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" data-pid="argos" data-logo="case/calfus/logo-argos.svg" aria-label="Open Argos">
             <div class="cf-stage cth cth-golu" data-cth="moves" aria-hidden="true"><div class="cth-glow"></div><div class="cth-floor"></div><img class="cth-pet" src="case/calfus/golu/wave_hello.gif" alt=""><span class="cth-count">01 / 05</span><div class="cth-shade"></div><div class="cth-lab"><h4>Argos</h4><p>Waves hello</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Desktop pet</span><span class="chip">Oct – Dec</span></div>
@@ -2856,7 +2857,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </div>
           
             <div class="cfp" data-panel aria-label="Argos in detail">
-              <div class="cfp-head"><div><span class="cfp-k">Desktop pet · Oct – Dec</span><h3>Argos</h3></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-argos.svg" alt="" width="96" height="96"><div><span class="cfp-k">Desktop pet · Oct – Dec</span><h3>Argos</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="alr" data-alr role="img" aria-label="Argos launch film: Mallow, desktop help, approvals, memory and the pets">
                 <div class="alr-sc a1"><h4 class="alr-h"><span>Meet Argos.</span></h4><p class="alr-p">A small companion that lives on your screen.</p><i class="alr-m"></i><i class="alr-sh"></i></div>
                 <div class="alr-sc a2"><h4 class="alr-h"><span>Ask it anything.</span></h4><p class="alr-p">It goes and does the work, right on your desktop.</p><img class="alr-wk" src="case/calfus/ag-pet-working.webp" alt=""></div>
@@ -2877,7 +2878,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
             </div>
           </article>
-          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" data-pid="tokenfall" aria-label="Open Tokenfall">
+          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" data-pid="tokenfall" data-logo="case/calfus/logo-tokenfall.svg" aria-label="Open Tokenfall">
             <div class="cf-stage cth" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/calfus/thumb-aerial.mp4" poster="case/calfus/thumb-aerial.jpg" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>Tokenfall</h4><p>A whole village you can walk through</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Game</span><span class="chip">Nov – Dec</span></div>
@@ -2886,7 +2887,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </div>
           
             <div class="cfp" data-panel aria-label="Tokenfall in detail">
-              <div class="cfp-head"><div><span class="cfp-k">Game · Nov – Dec</span><h3>Tokenfall</h3></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-tokenfall.svg" alt="" width="96" height="96"><div><span class="cfp-k">Game · Nov – Dec</span><h3>Tokenfall</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="tfr" data-tfr>
                 <video poster="case/calfus/tf-film-poster.jpg" muted loop playsinline preload="metadata" aria-label="A tour of Tokenfall, played in the real game"><source src="case/calfus/tf-film-av1.mp4" type='video/mp4; codecs="av01.0.09M.10"'><source src="case/calfus/tf-film-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="case/calfus/tf-film.mp4" type="video/mp4"></video>
                 <div class="tfr-cap"><b></b><span></span></div>
@@ -2908,7 +2909,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
             </div>
           </article>
-          <article class="cf-tile rv cf-go" id="cf-mm" data-pid="moneymitra" style="--k:2" tabindex="0" role="button" aria-expanded="false" aria-label="Open MoneyMitra">
+          <article class="cf-tile rv cf-go" id="cf-mm" data-pid="moneymitra" data-logo="case/mm/bb-icon.webp?v=2" style="--k:2" tabindex="0" role="button" aria-expanded="false" aria-label="Open MoneyMitra">
             <div class="cf-stage cth cth-mm" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/mm/thumb.mp4?v=2" poster="case/mm/thumb.jpg?v=2" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>MoneyMitra</h4><p>Tax and money companion for salaried India</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Shark Tank</span><span class="chip">Aug – now</span></div>
@@ -2917,7 +2918,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </div>
 
             <div class="cfp mm2" data-panel aria-label="MoneyMitra in detail">
-              <div class="cfp-head"><div><span class="cfp-k">Shark Tank · Brand, product and mobile</span><h3>MoneyMitra</h3></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/mm/bb-icon.webp?v=2" alt="" width="96" height="96"><div><span class="cfp-k">Shark Tank · Brand, product and mobile</span><h3>MoneyMitra</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="tfr mmf" data-tfr data-nocap>
                 <video poster="case/mm/film-poster.jpg?v=2" muted loop playsinline preload="metadata" aria-label="The MoneyMitra story: the problem, how it started, where it is and where it goes"><source src="case/mm/film-hevc.mp4?v=2" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="case/mm/film.mp4?v=2" type="video/mp4"></video>
                 <div class="tfr-cap"><b></b><span></span></div>
@@ -3101,7 +3102,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
             </div>
           </article>
-          <article class="cf-tile rv cf-go" style="--k:3" tabindex="0" role="button" aria-expanded="false" data-pid="envelope" aria-label="Open Envelope">
+          <article class="cf-tile rv cf-go" style="--k:3" tabindex="0" role="button" aria-expanded="false" data-pid="envelope" data-logo="case/env/logo.png" aria-label="Open Envelope">
             <div class="cf-stage cth cth-logo" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/env/th3-logo.mp4" poster="case/env/th3-logo.jpg" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><p>Brand, films and media for Qubit</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Hackathon</span><span class="chip">Brand and media</span></div>
@@ -3110,7 +3111,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </div>
 
             <div class="cfp" data-panel data-env aria-label="Envelope in detail">
-              <div class="cfp-head"><div><span class="cfp-k">Hackathon · Brand and media</span><h3>Envelope</h3></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/env/logo.png" alt="" width="96" height="96"><div><span class="cfp-k">Hackathon · Brand and media</span><h3>Envelope</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="evf" data-evf>
                 <div class="evf-stage"><video playsinline muted preload="none" poster="case/env/film-launch.webp" aria-label="Envelope films"></video><button type="button" class="ev-snd" data-snd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound off</span></button></div>
                 <div class="evf-tabs" aria-label="Films"><button type="button" class="evf-t" data-src="case/env/film-launch.mp4" data-poster="case/env/film-launch.webp" aria-pressed="true"><img src="case/env/film-launch-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Launch film</b><small>0:46</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-demo.mp4" data-poster="case/env/film-demo.webp" aria-pressed="false"><img src="case/env/film-demo-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Person in the cell</b><small>0:52</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-checked.mp4" data-poster="case/env/film-checked.webp" aria-pressed="false"><img src="case/env/film-checked-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Every move checked</b><small>0:21</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-github.mp4" data-poster="case/env/film-github.webp" aria-pressed="false"><img src="case/env/film-github-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Star us on GitHub</b><small>0:39</small></span><i></i></button></div>
@@ -6178,7 +6179,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     const tiles = [...caseBody.querySelectorAll('.cf-go[data-pid]')], i = tiles.indexOf(tile), nx = tiles[(i + 1) % tiles.length];
     const host = document.createElement('div'); host.className = 'cs cfpg';
     host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects">' +
-      tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}>${cfName(t)}</a>`).join('') + '</nav></div>';
+      tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}><img src="${t.dataset.logo}" alt="">${cfName(t)}</a>`).join('') + '</nav></div>';
     const head = panel.querySelector('.cfp-head');
     // contents on the left, the project on the right, like the other case studies (wrapped once; the panel keeps it)
     if (!panel.querySelector(':scope > .cs-body')) {
