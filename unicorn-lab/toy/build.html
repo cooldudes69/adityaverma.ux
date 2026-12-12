@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Unicorn toy sprite sheet builder</title>
+<style>body{margin:0;padding:24px;background:#f1ece9;color:#1b1c28;font:14px/20px system-ui,sans-serif}canvas{display:block;max-width:100%;height:auto;margin-top:16px}</style>
+<p>Builds ../../unicorn-sprites.webp from the toy model (unicorn3d.js). Serve this folder over http (modules do not load from file://).</p>
+<pre id="out">Rendering…</pre>
+<script type="module">
+import { buildUnicorn, pose, makeRenderer, makeScene, makeCamera, THREE } from './unicorn3d.js';
+const out = document.getElementById('out');
+try {
+  // Same layout as before: 9 directions from its back (-90) round to its front (+90) in 22.5 degree steps,
+  // each with 8 gallop frames, standing and jumping; then one extra standing frame. The site mirrors the other side.
+  const q = new URLSearchParams(location.search), CELL = +(q.get('cell') || 288), SS = 2, COLS = 13, MARGIN = 1.035;
+  const P = Math.PI, frames = [];
+  for (let u = 0; u <= 8; u++) { const yaw = (-90 + 22.5 * u) * P / 180;
+    for (let k = 0; k < 8; k++) frames.push({ yaw, run: 1, ph: k * 2 * P / 8 });
+    frames.push({ yaw }); frames.push({ yaw, tuck: 1 }); }
+  frames.push({ yaw: P / 2 });
+  const R = makeRenderer(CELL * SS), scene = makeScene(R), cam = makeCamera(), U = buildUnicorn(); scene.add(U.rig);
+  // yaw as the site uses it: 0 faces right, +90 faces the camera
+  const set = f => { U.rig.rotation.y = -f.yaw; pose(U, f); U.rig.updateMatrixWorld(true); };
+
+  // 1. the box every frame fits in, from a wide low resolution view
+  const LO = 160, Z0 = 0.7; cam.zoom = Z0; cam.updateProjectionMatrix(); R.setSize(LO, LO, false);
+  const c2 = document.createElement('canvas'); c2.width = c2.height = LO; const x2 = c2.getContext('2d', { willReadFrequently: true });
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const f of frames) { set(f); R.render(scene, cam); x2.clearRect(0, 0, LO, LO); x2.drawImage(R.domElement, 0, 0);
+    const px = x2.getImageData(0, 0, LO, LO).data;
+    for (let r = 0; r < LO; r++) for (let c = 0; c < LO; c++) { if (px[(r * LO + c) * 4 + 3] < 6) continue;
+      const ux = (2 * (c + 0.5) / LO - 1) / Z0, uy = (1 - 2 * (r + 0.5) / LO) / Z0;
+      x0 = Math.min(x0, ux); x1 = Math.max(x1, ux); y0 = Math.min(y0, uy); y1 = Math.max(y1, uy); } }
+  const half = Math.max(x1 - x0, y1 - y0) / 2 * MARGIN + 2 / LO / Z0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  // 2. crop the camera to that square: a full image of F pixels at zoom 1, of which this cell is a window
+  cam.zoom = 1; const F = CELL * SS / half;
+  cam.setViewOffset(F, F, (cx - half + 1) / 2 * F, (1 - (cy + half)) / 2 * F, CELL * SS, CELL * SS); cam.updateProjectionMatrix();
+  R.setSize(CELL * SS, CELL * SS, false);
+  const ROWS = Math.ceil(frames.length / COLS), sheet = document.createElement('canvas'); sheet.width = COLS * CELL; sheet.height = ROWS * CELL;
+  const ctx = sheet.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+  frames.forEach((f, i) => { set(f); R.render(scene, cam); ctx.drawImage(R.domElement, (i % COLS) * CELL, Math.floor(i / COLS) * CELL, CELL, CELL); });
+  // 3. where the ground under the body lands in a cell, and how big a world unit is there: the site's SHEET numbers
+  const toCell = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * CELL, (1 - v.y) / 2 * CELL]; };
+  const g0 = toCell(0, 0, 0), gx = toCell(0.5, 0, 0), gz = toCell(0, 0, 0.5), unit = (gx[0] - g0[0]) * 2;
+  window.meta = { cell: CELL, cols: COLS, ax: +g0[0].toFixed(2), ay: +g0[1].toFixed(2), unit: +unit.toFixed(2), depth: +(((gz[1] - g0[1]) * 2) / unit).toFixed(3) };
+  window.png = sheet.toDataURL('image/png');
+  out.textContent = 'Numbers for SHEET in ../../index.html: ' + JSON.stringify(window.meta);
+  const a = document.createElement('a'); a.href = window.png; a.download = 'unicorn-sprites.png'; a.textContent = 'Download the sheet (PNG)'; out.after(a); a.after(sheet);
+} catch (e) { out.textContent = 'Build failed: ' + e.message; }
+</script>

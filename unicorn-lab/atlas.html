@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unicorn sprite sheet builder</title>
+<style>
+body{margin:0;padding:24px;background:#f1ece9;color:#1b1c28;font:14px/20px system-ui,sans-serif}
+p{max-width:640px;margin:0 0 12px}
+pre{margin:0 0 16px;white-space:pre-wrap;font:12px/16px ui-monospace,monospace}
+canvas{display:block;max-width:100%;height:auto;margin-top:16px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<p>Builds the sprite sheet the portfolio plays (<code>../unicorn-sprites.webp</code>) from lab settings. Put the settings copied in the lab after a # in the address, or leave it empty for the site version.</p>
+<pre id="out">Rendering…</pre>
+<script src="unicorn-gl.js"></script>
+<script>
+(async () => {
+  // Layout: 9 directions from -90 (back) to +90 (front) degrees in 22.5 degree steps. Each gets 8 gallop frames,
+  // standing and jumping; then one blink (front). The site mirrors these for the other 7 directions.
+  // Frame index = direction * 10 + pose.
+  const q = new URLSearchParams(location.search);
+  const CELL = +(q.get('cell') || 288), SPP = +(q.get('spp') || 4), COLS = +(q.get('cols') || 13), MARGIN = +(q.get('margin') || 1.035);
+  const out = document.getElementById('out');
+  let st = {};
+  try { if (location.hash.length > 1) st = JSON.parse(decodeURIComponent(location.hash.slice(1))); }
+  catch (e) { out.textContent = 'Those settings could not be read: ' + e.message; window.done = JSON.stringify({ err: String(e) }); return; }
+  const base = Unicorn.paramsFrom(st, { GROUND: 0, lift: 0 });   // no ground in the sheet: the site draws its own shadow
+  const P = Math.PI, D = P / 180;
+  const frames = [];
+  for (let u = 0; u <= 8; u++) {
+    const yaw = (-90 + 22.5 * u) * D;
+    for (let k = 0; k < 8; k++) frames.push({ yaw, run: 1, ph: k * 2 * P / 8 });
+    frames.push({ yaw });
+    frames.push({ yaw, tuck: 1, happy: 1 });
+  }
+  frames.push({ yaw: P / 2, blink: 1 });
+  const pose = f => Object.assign({}, base, { yaw: f.yaw, run: f.run || 0, ph: f.ph || 0, tuck: f.tuck || 0, happy: 1, blink: 0 });
+
+  const R = Unicorn.create(document.createElement('canvas'));
+  if (!R) { out.textContent = 'This browser has WebGL 2 turned off.'; return; }
+  await R.ready;
+  const t0 = performance.now();
+
+  // 1. find the box every frame fits in, using a wide view
+  const LO = 128, Z0 = 0.75;
+  const tl = R.target(LO, LO, false);
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const f of frames) {
+    R.render(Object.assign(pose(f), { zoom: Z0, ctr: [0, 0] }), { target: tl, w: LO, h: LO, spp: 1 });
+    const px = R.read(tl, 0, 0, LO, LO);
+    for (let r = 0; r < LO; r++) for (let c = 0; c < LO; c++) {
+      if (px[(r * LO + c) * 4 + 3] < 6) continue;
+      const ux = ((2 * (c + 0.5) - LO) / LO) / Z0, uy = ((2 * (r + 0.5) - LO) / LO) / Z0;
+      x0 = Math.min(x0, ux); x1 = Math.max(x1, ux); y0 = Math.min(y0, uy); y1 = Math.max(y1, uy);
+    }
+  }
+  R.free(tl);
+  const half = Math.max(x1 - x0, y1 - y0) / 2 * MARGIN + 1 / LO / Z0 * 2;
+  const zoom = 1 / half, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+
+  // 2. render the frames into the sheet
+  const ROWS = Math.ceil(frames.length / COLS);
+  const sheet = document.createElement('canvas'); sheet.width = COLS * CELL; sheet.height = ROWS * CELL;
+  const ctx = sheet.getContext('2d');
+  const tc = R.target(CELL, CELL, false);
+  frames.forEach((f, i) => {
+    R.render(Object.assign(pose(f), { zoom, ctr: [cx, cy] }), { target: tc, w: CELL, h: CELL, spp: SPP });
+    ctx.putImageData(Unicorn.toImageData(R.read(tc, 0, 0, CELL, CELL), CELL, CELL), (i % COLS) * CELL, Math.floor(i / COLS) * CELL);
+  });
+  R.free(tc);
+
+  // 3. where the ground under the body lands in a cell and how big a world unit is there: the site's SHEET numbers
+  const lift = 0.48 * base.sLeg - 0.40;
+  const ta = [0, 1.10 + 0.5 * lift, 0], ro = [0, ta[1] + 5 * Math.sin(base.elev), 5 * Math.cos(base.elev)];
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const nrm = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+  const ww = nrm(sub(ta, ro)), uu = nrm([-ww[2], 0, ww[0]]), vv = [uu[1] * ww[2] - uu[2] * ww[1], uu[2] * ww[0] - uu[0] * ww[2], uu[0] * ww[1] - uu[1] * ww[0]];
+  const toCell = p => { const d = sub(p, ro), z = dot(d, ww); const ux = 3.25 * dot(d, uu) / z, uy = 3.25 * dot(d, vv) / z;
+    return [((ux - cx) * zoom + 1) * CELL / 2, CELL - ((uy - cy) * zoom + 1) * CELL / 2]; };
+  const g0 = toCell([0, 0, 0]), gx = toCell([0.5, 0, 0]), gz = toCell([0, 0, 0.5]);
+  const unit = (gx[0] - g0[0]) * 2, unitZ = (gz[1] - g0[1]) * 2;
+  window.meta = { cell: CELL, cols: COLS, rows: ROWS, frames: frames.length, zoom, cx, cy,
+    ax: +g0[0].toFixed(2), ay: +g0[1].toFixed(2), unit: +unit.toFixed(2), depth: +(unitZ / unit).toFixed(3),
+    box: [x0, x1, y0, y1].map(v => +v.toFixed(3)), ms: Math.round(performance.now() - t0) };
+  window.png = sheet.toDataURL('image/png');
+  out.textContent = 'Done in ' + window.meta.ms + ' ms. Numbers for SHEET in ../index.html: ' +
+    JSON.stringify({ cell: CELL, cols: COLS, ax: window.meta.ax, ay: window.meta.ay, unit: window.meta.unit, depth: window.meta.depth });
+  const a = document.createElement('a'); a.href = window.png; a.download = 'unicorn-sprites.png'; a.textContent = 'Download the sheet (PNG)';
+  out.after(a); a.after(sheet);
+  window.done = JSON.stringify(window.meta);
+})().catch(e => { document.getElementById('out').textContent = 'Build failed: ' + e.message; window.done = JSON.stringify({ err: String(e) }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Unicorn toy preview</title>
+<body style="margin:0;background:#f1ece9"><canvas id="out"></canvas>
+<script type="module">
+import { buildUnicorn, pose, makeRenderer, makeScene, makeCamera } from './unicorn3d.js';
+const q = new URLSearchParams(location.search), C = +(q.get('cell') || 300);
+const views = JSON.parse(q.get('views') || '[[0,"stand"],[45,"stand"],[90,"stand"],[-45,"stand"],[0,"gallop",2],[45,"gallop",5],[0,"jump"],[-90,"stand"]]');
+const cols = Math.min(4, views.length), out = document.getElementById('out'); out.width = cols * C; out.height = Math.ceil(views.length / cols) * C;
+const ctx = out.getContext('2d'), R = makeRenderer(C * 2), scene = makeScene(R), cam = makeCamera();
+cam.zoom = +(q.get('zoom') || 1); cam.updateProjectionMatrix();
+const u = buildUnicorn(); scene.add(u.rig);
+views.forEach((v, i) => {
+  // v[0]: degrees from the right-facing side view toward the camera
+  u.rig.rotation.y = -(v[0] * Math.PI / 180);
+  pose(u, { run: v[1] === 'gallop' ? 1 : 0, ph: (v[2] || 0) * Math.PI / 4, tuck: v[1] === 'jump' ? 1 : 0 });
+  R.render(scene, cam); ctx.drawImage(R.domElement, (i % cols) * C, Math.floor(i / cols) * C, C, C);
+});
+document.title = 'done';
+</script>
