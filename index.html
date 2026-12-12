@@ -2253,6 +2253,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .tfr-cap.swap b span{animation:aUp .8s var(--ease) both}
 .tfr-cap.swap>span{animation:aFade .8s var(--ease) .2s both}
 .tfr{cursor:pointer}
+.tfr .ev-snd{top:auto;bottom:14px;right:14px}
 .tfr-bar{width:min(100%,calc((100vh - 150px) * 16 / 9));margin:0 auto}
 .tfr-bar .ccf-chs{grid-template-columns:repeat(6,minmax(0,1fr))}
 .tfr-bar .ccf-pp:focus-visible,.tfr-bar .ccf-ch:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -2918,7 +2919,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
             <div class="cfp mm2" data-panel aria-label="MoneyMitra in detail">
               <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/mm/bb-icon.webp?v=2" alt="" width="96" height="96"><div><span class="cfp-k">Shark Tank · Brand, product and mobile</span><h3>MoneyMitra</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
-              <div class="tfr mmf" data-tfr data-nocap>
+              <div class="tfr mmf" data-tfr data-nocap data-sound>
                 <video poster="case/mm/film-poster.jpg?v=2" muted loop playsinline preload="metadata" aria-label="The MoneyMitra story: the problem, how it started, where it is and where it goes"><source src="case/mm/film-hevc.mp4?v=2" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="case/mm/film.mp4?v=2" type="video/mp4"></video>
                 <div class="tfr-cap"><b></b><span></span></div>
               </div>
@@ -6277,8 +6278,18 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       const sync = () => { pp.classList.toggle('paused', v.paused); pp.setAttribute('aria-label', v.paused ? 'Play film' : 'Pause film'); };
       const play = () => { const r = v.play(); if (r) r.catch(() => {}); };
       const toggle = () => { if (v.paused) { held = false; play(); } else { held = true; v.pause(); } };
+      // a film with a soundtrack starts muted (browsers insist) and the first click turns the sound on
+      let snd = null;
+      if (el.hasAttribute('data-sound')) {
+        snd = document.createElement('button'); snd.type = 'button'; snd.className = 'ev-snd';
+        snd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span>';
+        el.appendChild(snd);
+        const showSnd = () => { snd.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.querySelector('span').textContent = v.muted ? 'Sound off' : 'Sound on'; };
+        v.addEventListener('volumechange', showSnd); showSnd();
+        snd.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (!v.muted) { held = false; if (v.paused) play(); } });
+      }
       pp.addEventListener('click', toggle);
-      el.addEventListener('click', toggle);
+      el.addEventListener('click', () => { if (snd && v.muted) { v.muted = false; held = false; if (v.paused) play(); } else toggle(); });
       // playing: jump to the dip into the chapter; paused: show a still from it
       // servers without byte-range support (python -m http.server) can't seek a streamed file, so load it whole once and seek that
       let want = null, loading = false;
