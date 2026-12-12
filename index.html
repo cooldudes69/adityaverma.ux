@@ -6174,7 +6174,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     const panel = tile.querySelector('[data-panel]'); if (!panel || cfOpen) return;
     const tiles = [...caseBody.querySelectorAll('.cf-go[data-pid]')], i = tiles.indexOf(tile), nx = tiles[(i + 1) % tiles.length];
     const host = document.createElement('div'); host.className = 'cs cfpg';
-    host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects"><a href="#work/calfus" data-cfp="">Calfus</a>' +
+    host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects"><a href="#work/calfus" data-cfp="">Overview</a>' +
       tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}>${cfName(t)}</a>`).join('') + '</nav></div>';
     cfOpen = { tile, panel, host, ph: document.createComment('panel') };
     panel.before(cfOpen.ph); host.appendChild(panel);
