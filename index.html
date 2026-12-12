@@ -1969,6 +1969,25 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfp-sub{margin:32px 0 0}
 .cfp-row p{margin:0;font-size:15px;line-height:1.6;color:var(--body)}
 .cfp .mlw,.cfp .tfx{margin-top:12px}
+.cfsw-wrap{padding:6px 0 clamp(18px,3vh,30px)}
+.cfsw{flex-wrap:wrap}
+.cfsw a{padding:0 14px}
+.cfsw a[aria-current="page"]{background:var(--card);box-shadow:0 1px 2px rgba(27,28,40,.06),0 6px 14px -6px rgba(27,28,40,.2)}
+/* a Calfus project opened as its own page, like any other case study */
+#caseBody.cfpage>*:not(.cfpg){display:none}
+.cfpg{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter) 24px;animation:cfpgin .6s var(--ease) both}
+@keyframes cfpgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cfpg .cfp{display:block;position:static;overflow:visible;padding:0;background:none;box-shadow:none;border-radius:0;max-width:none;margin:0}
+.cfpg .cfp-head{position:static;margin:0;padding:4px 0 clamp(18px,3vh,30px);background:none}
+.cfpg .cfp-head h3{margin:10px 0 0;font-size:clamp(46px,7vw,96px);font-weight:500;letter-spacing:-.04em;line-height:.96}
+.cfpg .cfp-k{font-size:13px}
+.cfpg .cfp-x{display:none}
+.cfpg .cfp-row{margin:36px 0}
+.cfnext{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:clamp(40px,7vh,72px) 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.cfnext a{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.cfnext a small{font-weight:500;color:var(--muted);font-size:13px}
+.cfnext a svg{width:15px;height:15px;transition:transform .35s var(--ease)}
+.cfnext a:hover .arr-r{transform:translateX(3px)}
 /* MoneyMitra panel: film, the 27-to-6 story, the guide, photo mockups, product tabs, journey, build, where next */
 /* MoneyMitra panel: film, the 27-to-6 story, the guide, photo mockups, product tabs, journey, build, where next */
 /* MoneyMitra panel: film, the 27-to-6 story, the guide, photo mockups, product tabs, journey, build, where next */
@@ -2825,7 +2844,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       <section class="cs-sec" data-toc="The projects">
         <h2 class="cs-h rv">What I <span class="m">actually</span> made.</h2>
         <div class="cf-grid">
-          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" aria-label="Open Argos">
+          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" data-pid="argos" aria-label="Open Argos">
             <div class="cf-stage cth cth-golu" data-cth="moves" aria-hidden="true"><div class="cth-glow"></div><div class="cth-floor"></div><img class="cth-pet" src="case/calfus/golu/wave_hello.gif" alt=""><span class="cth-count">01 / 05</span><div class="cth-shade"></div><div class="cth-lab"><h4>Argos</h4><p>Waves hello</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Desktop pet</span><span class="chip">Oct – Dec</span></div>
@@ -2855,7 +2874,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
             </div>
           </article>
-          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" aria-label="Open Tokenfall">
+          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" data-pid="tokenfall" aria-label="Open Tokenfall">
             <div class="cf-stage cth" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/calfus/thumb-aerial.mp4" poster="case/calfus/thumb-aerial.jpg" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>Tokenfall</h4><p>A whole village you can walk through</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Game</span><span class="chip">Nov – Dec</span></div>
@@ -2886,7 +2905,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
             </div>
           </article>
-          <article class="cf-tile rv cf-go" id="cf-mm" style="--k:2" tabindex="0" role="button" aria-expanded="false" aria-label="Open MoneyMitra">
+          <article class="cf-tile rv cf-go" id="cf-mm" data-pid="moneymitra" style="--k:2" tabindex="0" role="button" aria-expanded="false" aria-label="Open MoneyMitra">
             <div class="cf-stage cth cth-mm" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/mm/thumb.mp4?v=2" poster="case/mm/thumb.jpg?v=2" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>MoneyMitra</h4><p>Tax and money companion for salaried India</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Shark Tank</span><span class="chip">Aug – now</span></div>
@@ -3079,7 +3098,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
             </div>
           </article>
-          <article class="cf-tile rv cf-go" style="--k:3" tabindex="0" role="button" aria-expanded="false" aria-label="Open Envelope">
+          <article class="cf-tile rv cf-go" style="--k:3" tabindex="0" role="button" aria-expanded="false" data-pid="envelope" aria-label="Open Envelope">
             <div class="cf-stage cth cth-logo" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/env/th3-logo.mp4" poster="case/env/th3-logo.jpg" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><p>Brand, films and media for Qubit</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Hackathon</span><span class="chip">Brand and media</span></div>
@@ -6147,41 +6166,54 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
 
   // Calfus: expandable project panels
-  const cfo = document.createElement('div'); cfo.className = 'cfo'; cfo.innerHTML = '<div class="cfo-bg"></div>'; document.body.appendChild(cfo);
   let cfOpen = null;
+  const CF_ARR = '<svg class="arr-r" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  const cfName = t => t.querySelector('.cfp-head h3').textContent.trim();
+  // a Calfus project opens as its own page inside the case study, with a switcher for its siblings
   function openPanel(tile) {
     const panel = tile.querySelector('[data-panel]'); if (!panel || cfOpen) return;
-    const r = tile.getBoundingClientRect();
-    cfOpen = { tile, panel, ph: document.createComment('panel') };
-    panel.before(cfOpen.ph); cfo.appendChild(panel); cfo.classList.add('open');
-    tile.setAttribute('aria-expanded', 'true'); caseEl.style.overflow = 'hidden';
-    const p = panel.getBoundingClientRect(), R = 24;
-    const clip = `inset(${r.top - p.top}px ${p.right - r.right}px ${p.bottom - r.bottom}px ${r.left - p.left}px round ${R}px)`;
-    panel.scrollTop = 0;
-    if (!reduce && panel.animate) {
-      panel.animate([{ clipPath: clip }, { clipPath: `inset(0px 0px 0px 0px round ${R}px)` }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
-      [...panel.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 150 + i * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
-    }
-    setTimeout(() => panel.querySelector('[data-close]')?.focus({ preventScroll: true }), 50);
+    const tiles = [...caseBody.querySelectorAll('.cf-go[data-pid]')], i = tiles.indexOf(tile), nx = tiles[(i + 1) % tiles.length];
+    const host = document.createElement('div'); host.className = 'cs cfpg';
+    host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects"><a href="#work/calfus" data-cfp="">Calfus</a>' +
+      tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}>${cfName(t)}</a>`).join('') + '</nav></div>';
+    cfOpen = { tile, panel, host, ph: document.createComment('panel') };
+    panel.before(cfOpen.ph); host.appendChild(panel);
+    host.insertAdjacentHTML('beforeend', `<div class="cfnext"><a href="#work/calfus" data-cfp=""><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back to Calfus</a><a href="#work/calfus/${nx.dataset.pid}" data-cfp="${nx.dataset.pid}"><span><small>Next project</small><br>${cfName(nx)}</span>${CF_ARR}</a></div>`);
+    caseBody.appendChild(host); caseBody.classList.add('cfpage');
+    tile.setAttribute('aria-expanded', 'true');
+    caseTitleEl = panel.querySelector('.cfp-head h3'); caseBarTitle.textContent = 'Calfus · ' + panel.querySelector('.cfp-head h3').textContent.trim();
+    caseEl.classList.remove('scrolled'); caseEl.scrollTop = 0;
+    host.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+    updateCase();
   }
-  function closePanel(now) {
+  function closePanel(now, keep) {
     if (!cfOpen) return;
-    const { tile, panel, ph } = cfOpen; cfOpen = null;
-    const done = () => { ph.replaceWith(panel); cfo.classList.remove('open'); tile.setAttribute('aria-expanded', 'false'); caseEl.style.overflow = ''; panel.querySelectorAll('video').forEach(v => v.pause()); if (!now) tile.focus({ preventScroll: true }); };
-    if (now || reduce || !panel.animate || !tile.isConnected) return done();
-    const r = tile.getBoundingClientRect(), p = panel.getBoundingClientRect();
-    cfo.classList.remove('open');
-    const a = panel.animate([{ clipPath: 'inset(0px 0px 0px 0px round 24px)', opacity: 1 }, { clipPath: `inset(${Math.max(0, r.top - p.top)}px ${Math.max(0, p.right - r.right)}px ${Math.max(0, p.bottom - r.bottom)}px ${Math.max(0, r.left - p.left)}px round 24px)`, opacity: .2 }], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
-    a.onfinish = done;
+    const { tile, panel, ph, host } = cfOpen; cfOpen = null;
+    ph.replaceWith(panel); host.remove(); caseBody.classList.remove('cfpage');
+    tile.setAttribute('aria-expanded', 'false'); panel.querySelectorAll('video').forEach(v => v.pause());
+    if (caseTitleEl && !caseTitleEl.isConnected) caseTitleEl = null;
+    if (caseBody.isConnected) { caseTitleEl = caseBody.querySelector('.cs-title'); caseBarTitle.textContent = 'Calfus'; }
+    if (!now && !keep) { caseEl.classList.remove('scrolled'); tile.scrollIntoView({ block: 'center' }); tile.focus({ preventScroll: true }); updateCase(); }
+  }
+  const subFromHash = () => { const m = /^#work\/[a-z]+\/([a-z]+)$/.exec(location.hash); return m ? m[1] : ''; };
+  // show a project of the Calfus case study ('' for the overview), keeping the address in step
+  function gotoSub(pid, quiet) {
+    const tile = pid ? caseBody.querySelector(`.cf-go[data-pid="${pid}"]`) : null;
+    if (pid && !tile) pid = '';
+    const prev = cfOpen && cfOpen.tile;
+    if (cfOpen && (!tile || cfOpen.tile !== tile)) closePanel(true, !!tile);
+    if (tile && !cfOpen) openPanel(tile);
+    else if (!tile && prev) { caseEl.classList.remove('scrolled'); prev.scrollIntoView({ block: 'center' }); updateCase(); }
+    if (!quiet) history.replaceState(history.state, '', '#work/calfus' + (pid ? '/' + pid : ''));
   }
   document.addEventListener('click', e => {
-    if (cfOpen) { if (e.target.closest('[data-close]') || e.target.classList.contains('cfo-bg')) closePanel(); return; }
-    const t = e.target.closest('.cf-go'); if (t && caseEl.contains(t)) openPanel(t);
+    const sw = e.target.closest('[data-cfp]');
+    if (sw && caseEl.contains(sw)) { e.preventDefault(); gotoSub(sw.dataset.cfp); return; }
+    const t = e.target.closest('.cf-go'); if (t && caseEl.contains(t) && !cfOpen) gotoSub(t.dataset.pid);
   });
-  cfo.querySelector('.cfo-bg').addEventListener('click', () => closePanel());
   document.addEventListener('keydown', e => {
-    if (cfOpen && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePanel(); return; }
-    const t = e.target.closest && e.target.closest('.cf-go'); if (t && !cfOpen && (e.key === 'Enter' || e.key === ' ') && e.target === t) { e.preventDefault(); openPanel(t); }
+    if (cfOpen && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); gotoSub(''); return; }
+    const t = e.target.closest && e.target.closest('.cf-go'); if (t && !cfOpen && (e.key === 'Enter' || e.key === ' ') && e.target === t) { e.preventDefault(); gotoSub(t.dataset.pid); }
   }, true);
   // Argos launch film
   function initAlr(root) {
@@ -6718,7 +6750,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usingKeys = true; }, true);
   addEventListener('pointerdown', () => { usingKeys = false; }, true);
   let caseOpen = null, caseFrom = null, caseIO = null, caseSecs = [], caseToc = [], caseTitleEl = null, caseRaf = 0;
-  const slugFromHash = () => { const m = /^#work\/([a-z]+)$/.exec(location.hash); return m && CASES[m[1]] ? m[1] : null; };
+  const slugFromHash = () => { const m = /^#work\/([a-z]+)(?:\/[a-z]+)?$/.exec(location.hash); return m && CASES[m[1]] ? m[1] : null; };
 
   const updateCase = () => {
     caseRaf = 0; if (!caseOpen) return;
@@ -6816,6 +6848,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     caseIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); caseIO.unobserve(e.target); } }), { root: caseEl, threshold: .08, rootMargin: '0px 0px -5% 0px' });
     $$('.rv', caseBody).forEach(el => caseIO.observe(el));
     caseEl.scrollTop = 0;
+    if (slug === 'calfus' && subFromHash()) gotoSub(subFromHash(), true);
     updateCase();
   }
 
@@ -6961,7 +6994,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   };
   const route = () => {
     const slug = slugFromHash();
-    if (slug) { if (slug !== caseOpen) goCase(slug, null); }
+    if (slug) { if (slug !== caseOpen) goCase(slug, null); else if (slug === 'calfus' && subFromHash() !== (cfOpen ? cfOpen.tile.dataset.pid : '')) gotoSub(subFromHash(), true); }
     else if (caseOpen) closeCase();
   };
   addEventListener('popstate', route);
@@ -6983,7 +7016,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     const slug = a.dataset.case;
-    if (slug === caseOpen) return;
+    if (slug === caseOpen) { if (cfOpen) gotoSub(''); return; }
     const card = a.closest('.proj-card');
     const img = a.querySelector('img') || (card && $('.proj-media img', card));
     if (!caseOpen) {
@@ -7162,7 +7195,7 @@ window.initMM = root => {
       const vh = innerHeight, p = reduce ? .18 : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
       pl.style.setProperty('--gy', (-p * Math.max(0, pl.offsetHeight - mg.clientHeight * 1.2)).toFixed(1) + 'px');
     };
-    panel.addEventListener('scroll', () => { if (!ticking && !reduce) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    [panel, document.getElementById('case')].forEach(el => el.addEventListener('scroll', () => { if (!ticking && !reduce) { ticking = true; requestAnimationFrame(upd); } }, { passive: true }));
     new ResizeObserver(upd).observe(mg);
   }
 
