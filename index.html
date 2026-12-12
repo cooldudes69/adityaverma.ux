@@ -5235,7 +5235,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
   /* ---------- photography portfolio ---------- */
   // put the photography site address here; until then the links say it is on its way
-  const PHOTO_URL = '';
+  const PHOTO_URL = 'https://adityavermaclicks.vercel.app/';
   $$('[data-photo]').forEach(a => {
     if (PHOTO_URL) { a.href = PHOTO_URL; a.target = '_blank'; a.rel = 'noopener'; }
     else a.addEventListener('click', e => { e.preventDefault(); showToast('Photography site: link coming soon'); });
