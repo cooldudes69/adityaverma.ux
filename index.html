@@ -1996,6 +1996,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .mmx-t img{width:100%;height:100%;object-fit:cover;filter:blur(.7px) brightness(.9) saturate(.8)}
 .mmx-stage.b .mmx-t{opacity:0;transition:transform .9s var(--ease) var(--d,0s),opacity .4s var(--ease) calc(var(--d,0s) + .45s)}
 .mmx-stage.nt .mmx-t,.mmx-stage.nt .mmx-after{transition:none!important}
+.mmx-stage:not(.rdy) .mmx-after{opacity:1;transform:none}/* fallback: if the script does not run, show the 6-step screen instead of an empty stage */
 .mmx-after{position:absolute;inset:0;z-index:1;width:84%;height:fit-content;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -24px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.07);opacity:0;transform:scale(.92) translateY(18px);transition:opacity .6s var(--ease),transform .9s var(--ease)}
 .mmx-after img{width:100%;height:auto}
 .mmx-stage.b .mmx-after{opacity:1;transform:none;transition-delay:.3s}
@@ -7136,7 +7137,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
         const k = rank[i] % 6; // six piles, one per step in the rail
         t.b = `translate(${(sx + sw * .168 - w / 2).toFixed(1)}px,${(sy + sh * (.183 + .0712 * k) - hh / 2).toFixed(1)}px) rotate(0deg) scale(.1)`;
       });
-      if (!laid) { st.classList.add('nt'); apply(false); void st.offsetWidth; st.classList.remove('nt'); laid = true; } else apply(false);
+      if (!laid) { st.classList.add('nt', 'rdy'); apply(false); void st.offsetWidth; st.classList.remove('nt'); laid = true; } else apply(false);
     };
     btns.forEach((b, j) => b.addEventListener('click', () => { touched = true; if (state === j) return; state = j; apply(true); }));
     new ResizeObserver(lay).observe(st);
