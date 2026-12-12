@@ -1969,8 +1969,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfp-sub{margin:32px 0 0}
 .cfp-row p{margin:0;font-size:15px;line-height:1.6;color:var(--body)}
 .cfp .mlw,.cfp .tfx{margin-top:12px}
-.cfsw-wrap{padding:6px 0 clamp(18px,3vh,30px)}
-.cfsw{flex-wrap:wrap}
+.cfsw-wrap{display:flex;justify-content:center;padding:6px 0 clamp(18px,3vh,30px)}
+.cfsw{flex-wrap:wrap;justify-content:center}
 .cfsw a{padding:0 14px}
 .cfsw a[aria-current="page"]{background:var(--card);box-shadow:0 1px 2px rgba(27,28,40,.06),0 6px 14px -6px rgba(27,28,40,.2)}
 /* a Calfus project opened as its own page, like any other case study */
@@ -6174,7 +6174,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     const panel = tile.querySelector('[data-panel]'); if (!panel || cfOpen) return;
     const tiles = [...caseBody.querySelectorAll('.cf-go[data-pid]')], i = tiles.indexOf(tile), nx = tiles[(i + 1) % tiles.length];
     const host = document.createElement('div'); host.className = 'cs cfpg';
-    host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects"><a href="#work/calfus" data-cfp="">Overview</a>' +
+    host.innerHTML = '<div class="cfsw-wrap"><nav class="cw cfsw" aria-label="Calfus projects">' +
       tiles.map(t => `<a href="#work/calfus/${t.dataset.pid}" data-cfp="${t.dataset.pid}"${t === tile ? ' aria-current="page"' : ''}>${cfName(t)}</a>`).join('') + '</nav></div>';
     cfOpen = { tile, panel, host, ph: document.createComment('panel') };
     panel.before(cfOpen.ph); host.appendChild(panel);
