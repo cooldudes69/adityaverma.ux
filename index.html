@@ -2022,7 +2022,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 @media (max-width:640px){.mmv{grid-template-columns:1fr}.mmt li{grid-template-columns:1fr;gap:2px}}
 .mm-note{margin:12px 0 0;font-size:13px;line-height:20px;color:var(--muted);text-wrap:pretty}
 .mm-fig{margin:16px 0 0;border-radius:16px;overflow:hidden;background:#0B0F14}.mm-fig img{display:block;width:100%;height:auto}
-.mm-bento{display:grid;grid-template-columns:.738fr 1fr 1fr 1fr;gap:12px;margin-top:12px}.mm-bento .mm-fig{margin:0}.mm-bento img{transition:transform .9s var(--ease)}.mm-bento .mm-fig:hover img{transform:scale(1.04)}
+.mm-board{max-width:920px;margin:16px auto 0;border-radius:16px;overflow:hidden;background:#0B0F14}.mm-board img{display:block;width:100%;height:auto}
+.tf-brand{margin:0 0 28px}.tf-lede{margin:6px 0 0;max-width:68ch;font-size:15px;line-height:1.6;color:var(--body);text-wrap:pretty}.tf-board{background:#EEEEEE}
 
 /* segmented control */
 .mm-seg{display:flex;gap:4px;width:fit-content;max-width:100%;margin:12px auto 0;padding:4px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
@@ -2035,7 +2036,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .mmx-stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#18233d 0%,#0B0F14 62%);isolation:isolate}
 .mmx-wall{position:absolute;inset:0;z-index:2;pointer-events:none}
 .mmx-t{position:absolute;left:0;top:0;border-radius:4px;overflow:hidden;background:#fff;box-shadow:0 12px 26px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);transform-origin:50% 50%;transition:transform .9s var(--ease) var(--d,0s),opacity .3s var(--ease) var(--d,0s)}
-.mmx-t img{width:100%;height:100%;object-fit:cover;filter:blur(.7px) brightness(.9) saturate(.8)}
+.mmx-t img{width:100%;height:100%;object-fit:cover;filter:brightness(.95)}
 .mmx-stage.b .mmx-t{opacity:0;transition:transform .9s var(--ease) var(--d,0s),opacity .4s var(--ease) calc(var(--d,0s) + .45s)}
 .mmx-stage.nt .mmx-t,.mmx-stage.nt .mmx-after{transition:none!important}
 .mmx-stage:not(.rdy) .mmx-after{opacity:1;transform:none}/* fallback: if the script does not run, show the 6-step screen instead of an empty stage */
@@ -2176,7 +2177,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
 @media (max-width:760px){
   .mm-ch{margin-top:64px}
-  .mm-bento{grid-template-columns:.738fr 1fr}.mm-sw{grid-template-columns:1fr 1fr}
+  .mm-sw{grid-template-columns:1fr 1fr}
   .mk-row,.mk-row2{grid-template-columns:1fr}
   .mk-bb{aspect-ratio:4/3}.mk-bs{aspect-ratio:4/5}.mk-hl{aspect-ratio:4/3}
   .mk-ld,.mk-ll{aspect-ratio:4/3}
@@ -2298,6 +2299,14 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .ev-snd .on,.ev-snd[aria-pressed="true"] .off{display:none}
 .ev-snd[aria-pressed="true"] .on{display:block}
 .ev-snd:hover{background:rgba(10,12,20,.78)}.ev-snd:active{transform:scale(.97)}
+.ev-snd{height:40px;padding:0 14px}.ev-snd:before{content:"";position:absolute;inset:-6px}
+/* a tap on a film or animation shows what it did: pause or play. Sound has its own button. */
+.tapfx{position:absolute;left:50%;top:50%;z-index:4;display:grid;place-items:center;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(10,12,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;opacity:0;pointer-events:none}
+.tapfx svg{width:24px;height:24px;fill:currentColor}
+.tapfx.go{animation:tapfx .75s var(--ease) both}
+@keyframes tapfx{0%{opacity:0;transform:scale(.8)}22%{opacity:1;transform:scale(1)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){@keyframes tapfx{0%,70%{opacity:1}100%{opacity:0}}}
+.ccf-stage{cursor:pointer}
 .ev-snd:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* films */
 .evf{width:min(100%,max(560px,calc((100vh - 270px) * 16 / 9)));margin:0 auto}
@@ -2928,13 +2937,19 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
               <div class="cfp-row">
                 <div><h5>My part</h5><p>Built with two developers, as equals. They handled most of the code. I set the design language, drew the characters, polished the UI and added the small jittery details. We built the world together.</p></div>
-                <div><h5>How this was made</h5><p>Every frame is the real game at its highest settings, rendered one frame at a time at 60fps while a script flies the camera and walks the characters through each place. Nothing here is a mockup.</p></div>
+                <div><h5>How this was made</h5><p>Every frame is the real game at its highest settings, rendered one frame at a time at 60fps while a script flies the camera and walks the characters through each place. Nothing in the film is a mockup.</p></div>
+              </div>
+              <div class="tf-brand">
+                <h5 class="cfp-sub">The brand</h5>
+                <p class="tf-lede">Tokenfall had no brand of its own, so I made this board for the case study. The logo and colours come from the game: the sky of the loading screen, the cream panels, and the orange and magenta of the sticker logo. Every picture is a frame from the film above.</p>
+                <figure class="mm-board tf-board"><img src="case/calfus/tf-board.webp" srcset="case/calfus/tf-board-1200.webp 1200w, case/calfus/tf-board.webp 2400w" sizes="(max-width:960px) 100vw, 920px" width="2400" height="2092" alt="The Tokenfall brand board, six tiles. A giant letter T filled with the village seen from above, with the word Tokenfall across it. The app icon with a 12 badge floating over the lobby at sunset. A profile card with the TOKEN FALL sticker logo and the line: a village you can walk through, about using AI well at work. Interface shapes in cocoa, sky and cream. The five colours as curved bands: Sky, Cream, Token Orange, Fall Magenta and Cocoa. The bottom of a phone with the village as wallpaper and the app in the dock." loading="lazy"></figure>
+                <p class="mm-note">The profile card and the phone are mockups, not real accounts or releases.</p>
               </div>
               <p class="cfp-credit">Film music: “Fantasy Worlds: Enchanted Garden” by Vadim Makes Sound.</p>
             </div>
           </article>
           <article class="cf-tile rv cf-go" id="cf-mm" data-pid="moneymitra" data-logo="case/mm/bb-icon.webp?v=2" style="--k:2" tabindex="0" role="button" aria-expanded="false" aria-label="Open MoneyMitra">
-            <div class="cf-stage cth cth-mm" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/mm/thumb.mp4?v=2" poster="case/mm/thumb.jpg?v=2" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>MoneyMitra</h4><p>Tax and money companion for salaried India</p></div><span class="cth-play"></span></div>
+            <div class="cf-stage cth cth-mm" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/mm/thumb.mp4?v=3" poster="case/mm/thumb.jpg?v=3" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>MoneyMitra</h4><p>Tax and money companion for salaried India</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Shark Tank</span><span class="chip">Fintech</span><span class="chip">Aug – now</span></div>
               <h3>MoneyMitra</h3>
@@ -2944,7 +2959,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             <div class="cfp mm2" data-panel aria-label="MoneyMitra in detail">
               <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/mm/bb-icon.webp?v=2" alt="" width="96" height="96"><div><span class="cfp-k">Shark Tank · Brand, product and mobile</span><h3>MoneyMitra</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="tfr mmf" data-tfr data-nocap data-sound>
-                <video poster="case/mm/film-poster.jpg?v=2" muted loop playsinline preload="metadata" aria-label="The MoneyMitra story: the problem, how it started, where it is and where it goes"><source src="case/mm/film-hevc.mp4?v=4" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="case/mm/film.mp4?v=4" type="video/mp4"></video>
+                <video poster="case/mm/film-poster.jpg?v=3" muted loop playsinline preload="metadata" aria-label="The MoneyMitra story: the problem, how it started, where it is and where it goes"><source src="case/mm/film-hevc.mp4?v=5" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="case/mm/film.mp4?v=5" type="video/mp4"></video>
                 <div class="tfr-cap"><b></b><span></span></div>
               </div>
               <div class="ccf-bar tfr-bar">
@@ -2972,7 +2987,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                   <button type="button" aria-pressed="true" data-v="0">27 portal screens</button>
                   <button type="button" aria-pressed="false" data-v="1">6 steps in MoneyMitra</button>
                 </div>
-                <p class="mm-note">The portal screens are shown small and blurred, since they hold personal details.</p>
+                <p class="mm-note">Real screens from the tax portal. Personal details are covered.</p>
               </div>
 
               <div class="mm-ch"><span>02</span><h4>How it started</h4></div>
@@ -2987,12 +3002,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                 <button type="button" data-hex="#65F2A4" style="--c:#65F2A4"><i></i><b>Volt Lime</b><code>#65F2A4</code><small>The accent: the main action on dark and positive highlights. One per screen.</small></button>
                 <button type="button" data-hex="#F7F8FA" style="--c:#F7F8FA"><i></i><b>Cloud</b><code>#F7F8FA</code><small>App background in light mode and text on navy.</small></button>
               </div>
-              <div class="mm-bento">
-                <figure class="mm-fig"><img src="case/mm/bb-icon.webp" width="744" height="760" alt="The MoneyMitra app icon" loading="lazy"></figure>
-                <figure class="mm-fig"><img src="case/mm/bb-phone.webp" width="1008" height="760" alt="The brand on a phone" loading="lazy"></figure>
-                <figure class="mm-fig"><img src="case/mm/bb-cards.webp" width="1008" height="760" alt="Brand cards" loading="lazy"></figure>
-                <figure class="mm-fig"><img src="case/mm/bb-store.webp" width="1008" height="760" alt="The app store listing" loading="lazy"></figure>
-              </div>
+              <figure class="mm-board"><img src="case/mm/board.webp" srcset="case/mm/board-1200.webp 1200w, case/mm/board.webp 2355w" sizes="(max-width:960px) 100vw, 920px" width="2355" height="3117" alt="The MoneyMitra brand board. On Ink Navy: the logo on a lime-to-blue gradient, a woman laughing at her phone, the app icon on a phone's home screen, a hand holding the Money screen, two friends against a blue sky, and the four colours. On Signal Blue: a billboard of two friends at a phone with the line Understand your money, make your next move; a claw lifting a MoneyMitra card over a pile of lime M shapes; a model in a neon jacket; a phone and a lime card; three navy cards on lime; and a bus shelter poster that reads Filing, in 6 steps." loading="lazy"></figure>
+              <p class="mm-note">The brand board. Photos from Unsplash, cards and phones rendered in 3D, all made for this case study.</p>
 
               <div class="mm-ch"><span>03</span><h4>Listening before drawing</h4></div>
               <p class="ev-p">The brand gave us a face. It didn’t tell us what to build. So I sat down with salaried colleagues who file every year and asked them how it really goes. Nobody hated tax. They hated not knowing, and paying someone else so they wouldn’t have to.</p>
@@ -3141,7 +3152,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
               <div class="mm-cred">
                 <h5>Credits</h5>
-                <p>Film music: “Ramp It Up” by Ahjay Stelino, from Mixkit. Sound effects from Mixkit and Freesound (CC0). Photos from Unsplash by ostudio, Devin Pickell (Nextiva), Jakub Zerdzicki, Piqo Design, Patrick Robert Doyle and Pawel Czerwinski. Pixel characters from free sprite packs.</p>
+                <p>Film music: “Ramp It Up” by Ahjay Stelino, from Mixkit. Sound effects from Mixkit and Freesound (CC0). Photos from Unsplash by ostudio, Devin Pickell (Nextiva), Jakub Zerdzicki, Piqo Design, Patrick Robert Doyle, Pawel Czerwinski, Carol Magalhães, Zulfugar Karimov, Karthik Balakrishnan, Marina Nazina and bram naus. Pixel characters from free sprite packs. Laptop model: “MacBook Pro M3 16 inch 2024” by jackbaeten on Sketchfab (CC BY 4.0).</p>
               </div>
             </div>
           </article>
@@ -3156,7 +3167,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             <div class="cfp" data-panel data-env aria-label="Envelope in detail">
               <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/env/logo.png" alt="" width="96" height="96"><div><span class="cfp-k">Hackathon · Brand and media</span><h3>Envelope</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="evf" data-evf>
-                <div class="evf-stage"><video playsinline muted preload="none" poster="case/env/film-launch.webp" aria-label="Envelope films"></video><button type="button" class="ev-snd" data-snd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound off</span></button></div>
+                <div class="evf-stage"><video playsinline muted preload="none" poster="case/env/film-launch.webp" aria-label="Envelope films"></video><button type="button" class="ev-snd" data-snd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button></div>
                 <div class="evf-tabs" aria-label="Films"><button type="button" class="evf-t" data-src="case/env/film-launch.mp4" data-poster="case/env/film-launch.webp" aria-pressed="true"><img src="case/env/film-launch-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Launch film</b><small>0:46</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-demo.mp4" data-poster="case/env/film-demo.webp" aria-pressed="false"><img src="case/env/film-demo-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Person in the cell</b><small>0:52</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-checked.mp4" data-poster="case/env/film-checked.webp" aria-pressed="false"><img src="case/env/film-checked-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Every move checked</b><small>0:21</small></span><i></i></button><button type="button" class="evf-t" data-src="case/env/film-github.mp4" data-poster="case/env/film-github.webp" aria-pressed="false"><img src="case/env/film-github-t.webp" width="384" height="216" alt="" loading="lazy"><span><b>Star us on GitHub</b><small>0:39</small></span><i></i></button></div>
               </div>
               <div class="ev-stats">
@@ -3203,7 +3214,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                 <div class="evs-ph">
                   <video playsinline muted preload="none" poster="case/env/itt-1.webp" aria-label="In this town, the series"></video>
                   <button type="button" class="evs-play" aria-label="Play the series"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-                  <button type="button" class="ev-snd" data-snd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound off</span></button>
+                  <button type="button" class="ev-snd" data-snd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button>
                   <span class="evs-bar"><i></i></span>
                 </div>
                 <ol class="evs-list" aria-label="Episodes"><li><button type="button" data-src="case/env/itt-1.mp4" data-poster="case/env/itt-1.webp" aria-pressed="true"><img src="case/env/itt-1-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Teaser 1</small><b>Something’s coming</b></span><time>0:11</time><i></i></button></li><li><button type="button" data-src="case/env/itt-2.mp4" data-poster="case/env/itt-2.webp" aria-pressed="false"><img src="case/env/itt-2-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Teaser 2</small><b>Who’s in charge?</b></span><time>0:12</time><i></i></button></li><li><button type="button" data-src="case/env/itt-3.mp4" data-poster="case/env/itt-3.webp" aria-pressed="false"><img src="case/env/itt-3-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 1</small><b>The new boss</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-4.mp4" data-poster="case/env/itt-4.webp" aria-pressed="false"><img src="case/env/itt-4-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 2</small><b>Blind spot</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-5.mp4" data-poster="case/env/itt-5.webp" aria-pressed="false"><img src="case/env/itt-5-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 3</small><b>Tiny tweaks</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-6.mp4" data-poster="case/env/itt-6.webp" aria-pressed="false"><img src="case/env/itt-6-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 4</small><b>The sneaky note</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-7.mp4" data-poster="case/env/itt-7.webp" aria-pressed="false"><img src="case/env/itt-7-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 5</small><b>The day the town stopped</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-8.mp4" data-poster="case/env/itt-8.webp" aria-pressed="false"><img src="case/env/itt-8-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 6</small><b>Meet Envelope</b></span><time>0:40</time><i></i></button></li><li><button type="button" data-src="case/env/itt-9.mp4" data-poster="case/env/itt-9.webp" aria-pressed="false"><img src="case/env/itt-9-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 7</small><b>AI proposes, Envelope governs</b></span><time>0:42</time><i></i></button></li></ol>
@@ -4401,6 +4412,13 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // centre glyph after a tap on a film: play (true) or pause (false)
+  const tapFx = (host, playing) => {
+    let f = host.querySelector(':scope > .tapfx');
+    if (!f) { f = document.createElement('i'); f.className = 'tapfx'; f.setAttribute('aria-hidden', 'true'); host.appendChild(f); }
+    f.innerHTML = playing ? '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2z"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';
+    f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  };
 
   /* ---------- pixel icons (10x10 bitmaps; d = currentColor) ---------- */
   const PX = {
@@ -6011,6 +6029,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     }
 
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
+    st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     // plays only while on screen, and never on its own when reduced motion is on
     const io = new IntersectionObserver(es => {
@@ -6195,6 +6214,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     A.forEach(a => { a.currentTime = t0; });
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
+    st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
@@ -6237,7 +6257,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     const named = sel => [...panel.querySelectorAll(sel)].map(el => [el.textContent.trim(), el]);
     const secs = [['Overview', head]].concat(
       pid === 'argos' ? [['My part', h5('My part')], ['Mallow, live', h5('Mallow, live')]] :
-      pid === 'tokenfall' ? [['My part', h5('My part')], ['How this was made', h5('How this was made')]] :
+      pid === 'tokenfall' ? [['My part', h5('My part')], ['How this was made', h5('How this was made')], ['The brand', h5('The brand')]] :
       pid === 'moneymitra' ? named('.mm-ch h4').concat([['Credits', h5('Credits')]]) :
       [['My part', h5('My part')]].concat(named('.ev-h'), [['Credits', h5('Credits')]])
     ).filter(x => x[1]);
@@ -6321,18 +6341,18 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       const sync = () => { pp.classList.toggle('paused', v.paused); pp.setAttribute('aria-label', v.paused ? 'Play film' : 'Pause film'); };
       const play = () => { const r = v.play(); if (r) r.catch(() => {}); };
       const toggle = () => { if (v.paused) { held = false; play(); } else { held = true; v.pause(); } };
-      // a film with a soundtrack starts muted (browsers insist) and the first click turns the sound on
+      // a film with a soundtrack starts muted (browsers insist); sound has its own button, a tap on the picture only pauses or plays
       let snd = null;
       if (el.hasAttribute('data-sound')) {
         snd = document.createElement('button'); snd.type = 'button'; snd.className = 'ev-snd';
         snd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span>';
         el.appendChild(snd);
-        const showSnd = () => { snd.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.querySelector('span').textContent = v.muted ? 'Sound off' : 'Sound on'; };
+        const showSnd = () => { snd.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); snd.querySelector('span').textContent = v.muted ? 'Turn on sound' : 'Sound on'; };
         v.addEventListener('volumechange', showSnd); showSnd();
         snd.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (!v.muted) { held = false; if (v.paused) play(); } });
       }
       pp.addEventListener('click', toggle);
-      el.addEventListener('click', () => { if (snd && v.muted) { v.muted = false; held = false; if (v.paused) play(); } else toggle(); });
+      el.addEventListener('click', e => { if (e.target.closest('.ev-snd')) return; const was = v.paused; toggle(); tapFx(el, was); });
       // playing: jump to the dip into the chapter; paused: show a still from it
       // servers without byte-range support (python -m http.server) can't seek a streamed file, so load it whole once and seek that
       let want = null, loading = false;
@@ -6365,7 +6385,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       vids.forEach(v => v.addEventListener('play', () => solo(v)));
       const setSnd = on => {
         snd = on; vids.forEach(o => { if (!o.paused) o.muted = !on; });
-        sndB.forEach(b => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); b.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; });
+        sndB.forEach(b => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); b.querySelector('span').textContent = on ? 'Sound on' : 'Turn on sound'; });
       };
       // a video with a list of items to play (the films, the series)
       const player = (box, items, bar) => {
@@ -6379,7 +6399,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
         };
         items.forEach((t, k) => t.addEventListener('click', () => { load(k); P.play(); const r = v.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) v.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }));
         v.addEventListener('ended', () => { load((i + 1) % items.length); if (vis) P.play(); });
-        v.addEventListener('click', () => { if (v.paused) P.play(); else { held = true; v.pause(); } });
+        v.addEventListener('click', () => { const was = v.paused; if (was) P.play(); else { held = true; v.pause(); } tapFx(v.parentElement, was); });
         const tick = () => { if (!env.isConnected) return; const d = v.duration; if (d) { const p = Math.min(1, v.currentTime / d); items[i].style.setProperty('--p', p); if (bar) bar.style.setProperty('--p', p); } if (!v.paused) requestAnimationFrame(tick); };
         v.addEventListener('play', () => { box.classList.add('playing'); tick(); });
         v.addEventListener('pause', () => box.classList.remove('playing'));
@@ -6589,6 +6609,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     A.forEach(a => { a.currentTime = t0; });
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
+    st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
@@ -6698,6 +6719,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     A.forEach(a => { a.currentTime = t0; });
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
+    st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
@@ -7229,7 +7251,7 @@ window.initMM = root => {
     const st = $('.mmx-stage', mx), wall = $('.mmx-wall', mx), scr = $('.mmx-after', mx), btns = $$('.mm-seg button', mx);
     const PH = [424, 404, 424, 434, 404, 354, 514, 524, 474, 674, 664, 434, 684, 554, 954, 1054, 934, 324, 624, 674, 344, 474, 284, 824, 624, 214, 314];
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const T = PH.map((h, i) => { const d = document.createElement('i'); d.className = 'mmx-t'; d.innerHTML = `<img src="case/mm/portal/p${String(i + 1).padStart(2, '0')}.webp" alt="" loading="lazy" decoding="async">`; wall.appendChild(d); return { d, h, r: (rnd() - .5) * 7 }; });
+    const T = PH.map((h, i) => { const d = document.createElement('i'); d.className = 'mmx-t'; d.innerHTML = `<img src="case/mm/portal/p${String(i + 1).padStart(2, '0')}.webp?v=2" alt="" loading="lazy" decoding="async">`; wall.appendChild(d); return { d, h, r: (rnd() - .5) * 7 }; });
     const order = T.map((_, i) => i).sort(() => rnd() - .5), rank = []; order.forEach((ti, k) => { rank[ti] = k; });
     let state = 0, touched = false, laid = false;
     const apply = anim => {
