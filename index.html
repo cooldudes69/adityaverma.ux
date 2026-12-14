@@ -2308,6 +2308,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 @media (prefers-reduced-motion:reduce){@keyframes tapfx{0%,70%{opacity:1}100%{opacity:0}}}
 .ccf-stage{cursor:pointer}
 .ev-snd:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.film-snd{z-index:6}
 /* films */
 .evf{width:min(100%,max(560px,calc((100vh - 270px) * 16 / 9)));margin:0 auto}
 .evf-stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0a1440}
@@ -3002,7 +3003,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                 <button type="button" data-hex="#65F2A4" style="--c:#65F2A4"><i></i><b>Volt Lime</b><code>#65F2A4</code><small>The accent: the main action on dark and positive highlights. One per screen.</small></button>
                 <button type="button" data-hex="#F7F8FA" style="--c:#F7F8FA"><i></i><b>Cloud</b><code>#F7F8FA</code><small>App background in light mode and text on navy.</small></button>
               </div>
-              <figure class="mm-board"><img src="case/mm/board.webp" srcset="case/mm/board-1200.webp 1200w, case/mm/board.webp 2355w" sizes="(max-width:960px) 100vw, 920px" width="2355" height="3117" alt="The MoneyMitra brand board. On Ink Navy: the logo on a lime-to-blue gradient, a woman laughing at her phone, the app icon on a phone's home screen, a hand holding the Money screen, two friends against a blue sky, and the four colours. On Signal Blue: a billboard of two friends at a phone with the line Understand your money, make your next move; a claw lifting a MoneyMitra card over a pile of lime M shapes; a model in a neon jacket; a phone and a lime card; three navy cards on lime; and a bus shelter poster that reads Filing, in 6 steps." loading="lazy"></figure>
+              <figure class="mm-board"><img src="case/mm/board.webp?v=2" srcset="case/mm/board-1200.webp?v=2 1200w, case/mm/board.webp?v=2 2355w" sizes="(max-width:960px) 100vw, 920px" width="2355" height="3117" alt="The MoneyMitra brand board. On Ink Navy: the logo on a lime-to-blue gradient, a woman laughing at her phone, the app icon on a phone's home screen, a hand holding the Money screen, two friends against a blue sky, and the four colours. On Signal Blue: a billboard of two friends at a phone with the line Understand your money, make your next move; a claw lifting a MoneyMitra card over a pile of lime M shapes; a model in a neon jacket; a phone and a lime card; three navy cards on lime; and a bus shelter poster that reads Filing, in 6 steps." loading="lazy"></figure>
               <p class="mm-note">The brand board. Photos from Unsplash, cards and phones rendered in 3D, all made for this case study.</p>
 
               <div class="mm-ch"><span>03</span><h4>Listening before drawing</h4></div>
@@ -4413,6 +4414,51 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // centre glyph after a tap on a film: play (true) or pause (false)
+  // soundtracks for the animated films. Each film has one seamless loop (music cut on the beat to the film's
+  // length, sound effects on the film's own events). It starts at the film's current time and follows play,
+  // pause, seeking and chapters. Sound stays off until someone asks for it; the choice then holds for every film.
+  const filmSnd = (() => {
+    let ctx = null, on = false, iv = 0; const all = [];
+    const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+    const label = () => all.forEach(f => { f.b.setAttribute('aria-pressed', on); f.b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); f.b.lastChild.textContent = on ? 'Sound on' : 'Turn on sound'; });
+    const stop = f => { if (!f.n) return; const n = f.n; f.n = null; f.g.gain.setTargetAtTime(0, ctx.currentTime, .03); n.stop(ctx.currentTime + .2); };
+    function sync() {
+      if (ctx.state !== 'running') { ctx.resume().then(sync, () => {}); return; }
+      for (const f of all) {
+        const t = on && !document.hidden && f.b.isConnected ? f.clk() : -1;
+        if (t < 0) { stop(f); continue; }
+        if (!f.buf) { if (!f.p) f.p = fetch(f.src).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { f.buf = b; sync(); }).catch(() => {}); continue; }
+        const L = f.D / 1000, want = t / 1000 % L;
+        if (f.n) {
+          let d = Math.abs(((ctx.currentTime - f.t0) % L + L) % L - want); d = Math.min(d, L - d);
+          if (d < .12) { f.bad = 0; continue; }
+          if (d < .4 && ++f.bad < 3) continue; // a small slip has to last before it is corrected
+          stop(f);
+        }
+        f.bad = 0;
+        const g = ctx.createGain(), n = ctx.createBufferSource(), at = ctx.currentTime + .03;
+        n.buffer = f.buf; n.loop = true; n.loopStart = 0; n.loopEnd = Math.min(L, f.buf.duration);
+        n.connect(g).connect(ctx.destination); g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(1, at, .02);
+        n.start(at, want); f.t0 = at - want; f.n = n; f.g = g;
+      }
+      if (!on && !all.some(f => f.n)) { clearInterval(iv); iv = 0; }
+    }
+    document.addEventListener('visibilitychange', () => { if (ctx) sync(); });
+    return (host, src, D, clk, play) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ev-snd film-snd'; b.innerHTML = ICO + '<span></span>';
+      host.appendChild(b);
+      const f = { b, src, D, clk, n: null }; all.push(f); label();
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
+        ctx.resume(); on = !on; label();
+        if (on && f.clk() < 0) play();
+        if (!iv) iv = setInterval(sync, 120);
+        sync();
+      });
+    };
+  })();
   const tapFx = (host, playing) => {
     let f = host.querySelector(':scope > .tapfx');
     if (!f) { f = document.createElement('i'); f.className = 'tapfx'; f.setAttribute('aria-hidden', 'true'); host.appendChild(f); }
@@ -6030,6 +6076,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
     st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
+    filmSnd(st, 'case/snd/cad.m4a', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     // plays only while on screen, and never on its own when reduced motion is on
     const io = new IntersectionObserver(es => {
@@ -6215,6 +6262,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
     st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
+    filmSnd(st, 'case/snd/sp.m4a', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
@@ -6308,8 +6356,9 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   function initAlr(root) {
     root.querySelectorAll('[data-alr]').forEach(el => {
       const sc = [...el.querySelectorAll('.alr-sc')], pr = [...el.querySelectorAll('.alr-prog i')], DUR = [3400, 3600, 4600, 4000, 4200, 4600];
-      let i = 0, t = null, vis = false;
-      let go = k => { i = k; clearTimeout(t); sc.forEach((s, j) => { s.classList.remove('on'); if (j === k) { void s.offsetWidth; s.classList.add('on'); } }); pr.forEach((p, j) => { p.className = j < k ? 'done' : ''; if (j === k) { p.style.setProperty('--d', DUR[k] + 'ms'); void p.offsetWidth; p.className = 'on'; } }); if (vis && !reduce) t = setTimeout(() => go((i + 1) % sc.length), DUR[k]); };
+      let i = 0, t = null, vis = false, t0 = 0;
+      const OFF = DUR.map((d, k) => DUR.slice(0, k).reduce((a, b) => a + b, 0));
+      let go = k => { i = k; t0 = performance.now(); clearTimeout(t); sc.forEach((s, j) => { s.classList.remove('on'); if (j === k) { void s.offsetWidth; s.classList.add('on'); } }); pr.forEach((p, j) => { p.className = j < k ? 'done' : ''; if (j === k) { p.style.setProperty('--d', DUR[k] + 'ms'); void p.offsetWidth; p.className = 'on'; } }); if (vis && !reduce) t = setTimeout(() => go((i + 1) % sc.length), DUR[k]); };
       let held = false; const pb = el.querySelector('[data-a=play]');
       const run = () => { el.classList.toggle('paused', !vis); el.classList.toggle('held', held); pb.textContent = held ? '▶' : '❚❚'; pb.setAttribute('aria-label', held ? 'Play' : 'Pause'); };
       const go0 = go; go = k => { go0(k); if (held) clearTimeout(t); run(); };
@@ -6318,6 +6367,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       pb.onclick = () => { held = !held; if (held) clearTimeout(t); else go(i); run(); };
       pr.forEach((p, k) => { p.onclick = () => go(k); p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(k); } }; });
       go(0);
+      filmSnd(el, 'case/snd/ag.m4a', DUR.reduce((a, b) => a + b, 0), () => vis && !held && !reduce ? OFF[i] + Math.min(performance.now() - t0, DUR[i]) : -1, () => { if (held) pb.click(); });
       new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis) go(i); else clearTimeout(t); run(); }), { threshold: .3 }).observe(el);
     });
     root.querySelectorAll('[data-tfr]').forEach(el => {
@@ -6610,6 +6660,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
     st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
+    filmSnd(st, 'case/snd/sw.m4a', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
@@ -6720,6 +6771,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
     st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
+    filmSnd(st, 'case/snd/ct.m4a', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
