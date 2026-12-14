@@ -2082,7 +2082,10 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .mmjs .mk[data-fx=unroll] .mk-s{transition:clip-path 1.5s cubic-bezier(.65,0,.35,1) .2s}
 .mmjs .mk-bb.in .mk-s::after{transform:translateX(130%);transition:transform 1.5s var(--ease) 1.3s}
 .mmjs .mk[data-fx=flicker]:not(.in) .mk-s{opacity:0}
-.mmjs .mk[data-fx=flicker].in .mk-s{animation:mkflick 1.2s steps(1,end) .25s both}
+.mmjs .mk[data-fx=flicker].in .mk-s{animation:mkflick 1.2s steps(1,end) .25s both,mkbuzz 6.5s steps(1,end) 2.6s infinite}
+.mk-bs .mk-in:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:0;background:radial-gradient(38% 44% at 50% 52%,rgba(40,80,255,.32),rgba(40,80,255,.1) 55%,rgba(40,80,255,0) 80%)}
+.mmjs .mk-bs.in .mk-in:after{animation:mkflick 1.2s steps(1,end) .25s both,mkbuzz 6.5s steps(1,end) 2.6s infinite}
+@keyframes mkbuzz{0%{opacity:1}61%{opacity:1}62%{opacity:.35}63.5%{opacity:1}65%{opacity:.55}66%{opacity:1}100%{opacity:1}}
 @keyframes mkflick{0%{opacity:0}12%{opacity:.75}18%{opacity:.08}30%{opacity:.9}36%{opacity:.3}46%{opacity:1}100%{opacity:1}}
 .mmjs .mk[data-fx=wake] .mk-s>img{transition:opacity .9s var(--ease) .2s,filter 1.4s var(--ease) .2s}
 .mmjs .mk[data-fx=wake]:not(.in) .mk-s>img{opacity:0;filter:brightness(.25)}
@@ -2187,7 +2190,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 }
 @media (prefers-reduced-motion:reduce){
   .mmx-t,.mmx-after,.mk-in,.mk-s,.mk-s>img,.mmw-np,.mml-scr img{transition:none!important;animation:none!important}
-  .mmjs .mk[data-fx] .mk-s{clip-path:none!important;opacity:1!important}.mmjs .mk[data-fx] .mk-s>img{opacity:1!important;filter:none!important}
+  .mmjs .mk[data-fx] .mk-s{clip-path:none!important;opacity:1!important}.mmjs .mk[data-fx] .mk-s,.mmjs .mk-bs .mk-in:after{animation:none!important}.mmjs .mk[data-fx] .mk-s>img{opacity:1!important;filter:none!important}
   .mk-bb .mk-s::after,.mmw.in .mmw-np img,.mmj-pick i{animation:none}
 }
 /* end MoneyMitra panel */
@@ -3023,7 +3026,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                   <div class="mk-in"><img class="mk-ph" src="case/mm/mk-hand-light.webp" width="2400" height="1600" alt="A hand holding a phone open on the MoneyMitra home screen" loading="lazy"><div class="mk-s"><img src="case/mm/m-home.webp?v=3" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
                 </figure>
               </div>
-              <p class="mm-note">Mockups made for this case study, not real placements. Photos from Unsplash.</p>
+              <p class="mm-note">The bus stop screen buzzes now and then, like a real one at night. Mockups made for this case study, not real placements. Photos from Unsplash.</p>
 
               <div class="mm-ch"><span>05</span><h4>Where we are: the product</h4></div>
               <p class="ev-p">Seven parts, each answering one question a salaried person actually asks. Pick one to put it on the laptop.</p>
