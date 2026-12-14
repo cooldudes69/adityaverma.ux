@@ -1953,6 +1953,12 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cf-go{cursor:pointer;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .cf-go:hover{transform:translateY(-4px)}
 .cf-go:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.cf-go:hover{box-shadow:0 0 0 2px var(--teal),0 30px 60px -36px rgba(27,28,40,.5)}
+.cf-go>.cf-stage{position:relative}
+.cf-go>.cf-stage::after{content:"View case study \2192";position:absolute;right:5%;bottom:9%;z-index:5;padding:13px 20px;border-radius:999px;background:#fff;color:#1b1c28;font:600 14px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.92);transform-origin:right center;transition:opacity .35s var(--ease),transform .45s var(--ease);pointer-events:none}
+.cf-go:hover>.cf-stage::after,.cf-go:focus-visible>.cf-stage::after{opacity:1;transform:none}
+.cf-go[aria-expanded="true"]>.cf-stage::after{opacity:0}
+@media (hover:none){.cf-go>.cf-stage::after{content:"Tap to open \2192";bottom:14px;right:14px;padding:8px 14px;font-size:12.5px;opacity:1;transform:none}}
 
 /* Calfus: expandable project panels */
 .cfp{display:none}
