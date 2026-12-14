@@ -6660,7 +6660,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     render(t0); syncUI();
     pp.addEventListener('click', () => { if (playing) { held = true; pause(); } else { held = false; play(); } });
     st.addEventListener('click', () => { const was = playing; pp.click(); tapFx(st, !was); });
-    filmSnd(st, 'case/snd/sw.m4a', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
+    filmSnd(st, 'case/snd/sw.m4a?v=2', D, () => playing ? getT() : -1, () => { if (!playing) pp.click(); });
     chBtns.forEach((b, i) => b.addEventListener('click', () => seek(playing ? CH[i][0] + 1 : CH[i][2])));
     const io = new IntersectionObserver(es => {
       if (!fig.isConnected) { kill(); return; }
