@@ -2006,6 +2006,20 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .mmf:after{display:none}.mmf .tfr-cap{display:none}
 .mm-ch{display:flex;align-items:baseline;gap:12px;margin:80px 0 8px}.mm-ch span{font:500 12px/16px ui-monospace,Menlo,monospace;color:var(--muted)}.mm-ch h4{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .mm2 .ev-p{max-width:68ch;margin:0 0 20px;font-size:15px;line-height:24px;color:var(--body)}
+.mmv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 0}
+.mmv-c{background:var(--card);border-radius:16px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.mmv-c q{font-size:18px;line-height:26px;font-weight:500;letter-spacing:-.015em;color:var(--ink);quotes:"\201C" "\201D";text-wrap:pretty}
+.mmv-c small{font-size:13px;line-height:18px;color:var(--muted)}
+.mmv-c p{margin:auto 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:21px;color:var(--body)}
+.mmv-c p b{color:var(--ink);font-weight:600}
+.mmt{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.mmt:before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:1px;background:var(--line)}
+.mmt li{position:relative;display:grid;grid-template-columns:96px 1fr;gap:16px;padding:10px 0 10px 28px}
+.mmt li:before{content:"";position:absolute;left:0;top:16px;width:11px;height:11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--muted-d)}
+.mmt li.k:before{background:var(--ink);box-shadow:none}
+.mmt time{font:500 13px/22px ui-monospace,Menlo,monospace;color:var(--muted)}
+.mmt span{font-size:15px;line-height:22px;color:var(--ink-2)}
+@media (max-width:640px){.mmv{grid-template-columns:1fr}.mmt li{grid-template-columns:1fr;gap:2px}}
 .mm-note{margin:12px 0 0;font-size:13px;line-height:20px;color:var(--muted);text-wrap:pretty}
 .mm-fig{margin:16px 0 0;border-radius:16px;overflow:hidden;background:#0B0F14}.mm-fig img{display:block;width:100%;height:auto}
 .mm-bento{display:grid;grid-template-columns:.738fr 1fr 1fr 1fr;gap:12px;margin-top:12px}.mm-bento .mm-fig{margin:0}.mm-bento img{transition:transform .9s var(--ease)}.mm-bento .mm-fig:hover img{transform:scale(1.04)}
@@ -2977,7 +2991,26 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                 <figure class="mm-fig"><img src="case/mm/bb-store.webp" width="1008" height="760" alt="The app store listing" loading="lazy"></figure>
               </div>
 
-              <div class="mm-ch"><span>03</span><h4>The brand, out in the world</h4></div>
+              <div class="mm-ch"><span>03</span><h4>Listening before drawing</h4></div>
+              <p class="ev-p">The brand gave us a face. It didn’t tell us what to build. So I sat down with salaried colleagues who file every year and asked them how it really goes. Nobody hated tax. They hated not knowing, and paying someone else so they wouldn’t have to.</p>
+              <div class="mmv">
+                <div class="mmv-c rv"><q>I just give it to my CA. Doing it myself isn’t worth the time.</q><small>Salaried, files through a CA</small><p><b>So</b> Mitra does the CA’s groundwork: it reads Form 16, AIS and 26AS before you start.</p></div>
+                <div class="mmv-c rv"><q>I won’t put my financial data into GPT. I want it private.</q><small>Has filed for over a decade</small><p><b>So</b> Mitra only reads. It never moves money, and Documents shows every source it has touched.</p></div>
+                <div class="mmv-c rv"><q>The tax app still made me fill things in by hand and cross-check everything.</q><small>Used a filing app for years</small><p><b>So</b> filing became 6 steps, with most of the return already filled in.</p></div>
+                <div class="mmv-c rv"><q>Old regime, new regime. Nobody explains which one is right for me.</q><small>Learned the rules on his own</small><p><b>So</b> Ask Mitra and Learn explain tax in plain words, with your own numbers.</p></div>
+              </div>
+              <p class="mm-note">Paraphrased from my interview notes. Names left out.</p>
+              <p class="ev-p" style="margin-top:32px">Mentors pushed it further: don’t stop at July. A person’s money moves all year, through a new job, a loan, a family. That is where My Journey came from. When the first version of it felt crowded, I cut it back and thought about older users too.</p>
+              <ol class="mmt">
+                <li><time>Sep 15</time><span>Out of a few ideas, the team picks tax and money for salaried India.</span></li>
+                <li><time>Sep 16</time><span>A name, and a problem statement sent to the Sharks.</span></li>
+                <li><time>Sep 17</time><span>The first logo.</span></li>
+                <li><time>Sep 28</time><span>Style guide, palette, and the first interviews.</span></li>
+                <li><time>Oct 6</time><span>The landing page and the product screens.</span></li>
+                <li><time>Oct 9</time><span>My Journey simplified after feedback.</span></li>
+                <li class="k"><time>Oct 12</time><span>Pitch day in front of the Sharks.</span></li>
+              </ol>
+              <div class="mm-ch"><span>04</span><h4>The brand, out in the world</h4></div>
               <p class="ev-p">A brand has to hold up away from a screen too. Here it is on a billboard by day, at a bus stop at night and on a phone in hand.</p>
               <figure class="mk mk-bb" data-in data-fx="unroll" data-q="0.19713,0.40315 0.81715,0.08573 0.86270,0.57268 0.16065,0.84518" data-sa="2.0184" data-op=".5 .5" data-opm=".55 .5">
                 <div class="mk-in"><img class="mk-ph" src="case/mm/mk-billboard.webp" width="2400" height="1600" alt="A roadside billboard against a blue sky showing the MoneyMitra line: Understand your money. Make your next move." loading="lazy"><div class="mk-s"><img src="case/mm/bb-hero.webp" alt="" loading="lazy"><i class="mk-gl"></i></div></div>
@@ -2992,7 +3025,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
               <p class="mm-note">Mockups made for this case study, not real placements. Photos from Unsplash.</p>
 
-              <div class="mm-ch"><span>04</span><h4>Where we are: the product</h4></div>
+              <div class="mm-ch"><span>05</span><h4>Where we are: the product</h4></div>
               <p class="ev-p">Seven parts, each answering one question a salaried person actually asks. Pick one to put it on the laptop.</p>
               <div class="mmp" data-mmp>
                 <div class="mmp-tabs" role="tablist" aria-label="Product screens">
@@ -3016,7 +3049,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </figure>
               <p class="mm-note">The same Overview in the dark and light themes. Drag across the screen to compare.</p>
 
-              <div class="mm-ch"><span>05</span><h4>Who walks your journey</h4></div>
+              <div class="mm-ch"><span>06</span><h4>Who walks your journey</h4></div>
               <p class="ev-p">My Journey is a path, and someone walks it. Pick a character, then tap a milestone to send them there.</p>
               <div class="mmj" data-mmj>
                 <div class="mmj-stage" data-in>
@@ -3043,7 +3076,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                 <p class="mm-note">Pixel characters from free sprite packs.</p>
               </div>
 
-              <div class="mm-ch"><span>06</span><h4>Now being built</h4></div>
+              <div class="mm-ch"><span>07</span><h4>Now being built</h4></div>
               <p class="ev-p">Developers are now building MoneyMitra from these designs. Their style tokens say the values were taken directly from the app prototype, not worked out again.</p>
               <div class="mmb">
                 <figure class="mmb-code" data-in>
@@ -3071,7 +3104,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
               </div>
               <p class="mm-note">Figures and code from the developers’ repository. Built with Next.js, React, TypeScript, Tailwind CSS, FastAPI, PostgreSQL and Tesseract OCR.</p>
 
-              <div class="mm-ch"><span>07</span><h4>Where we go</h4></div>
+              <div class="mm-ch"><span>08</span><h4>Where we go</h4></div>
               <p class="ev-p">All year, not just in July. Next comes Mitra Watch, which follows tax news for you, a companion in eight languages and the full app on your phone.</p>
               <figure class="mmw" data-in>
                 <div class="mmw-scr"><img src="case/mm/d-news.webp" width="1600" height="1000" alt="Mitra Watch: what’s changed that matters to you" loading="lazy"><i class="mmw-hole"></i><div class="mmw-np"><img src="case/mm/w-times.webp" width="1000" height="679" alt="The Mitra Times, a sample edition: a new tax clarification on deductions" loading="lazy"></div></div>
@@ -3089,7 +3122,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
                   <button type="button" role="tab" aria-selected="false" tabindex="-1" lang="pa">ਪੰਜਾਬੀ</button>
                 </div>
                 <div class="mml-scr" data-in>
-                  <img class="on" src="case/mm/l-en.webp" width="1600" height="1000" alt="The Learn page in English" loading="lazy"><img src="case/mm/l-hi.webp" width="1600" height="1000" alt="The Learn page in Hindi" loading="lazy"><img src="case/mm/l-mr.webp" width="1600" height="1000" alt="The Learn page in Marathi" loading="lazy"><img src="case/mm/l-te.webp" width="1600" height="1000" alt="The Learn page in Telugu" loading="lazy"><img src="case/mm/l-ta.webp" width="1600" height="1000" alt="The Learn page in Tamil" loading="lazy"><img src="case/mm/l-bn.webp" width="1600" height="1000" alt="The Learn page in Bengali" loading="lazy"><img src="case/mm/l-kn.webp" width="1600" height="1000" alt="The Learn page in Kannada" loading="lazy"><img src="case/mm/l-pa.webp" width="1600" height="1000" alt="The Learn page in Punjabi" loading="lazy">
+                  <img class="on" src="case/mm/l-en.webp" width="1600" height="1000" alt="The Learn page in English" loading="lazy"><img src="case/mm/l-hi.webp?v=2" width="1600" height="1000" alt="The Learn page in Hindi" loading="lazy"><img src="case/mm/l-mr.webp?v=2" width="1600" height="1000" alt="The Learn page in Marathi" loading="lazy"><img src="case/mm/l-te.webp?v=2" width="1600" height="1000" alt="The Learn page in Telugu" loading="lazy"><img src="case/mm/l-ta.webp?v=2" width="1600" height="1000" alt="The Learn page in Tamil" loading="lazy"><img src="case/mm/l-bn.webp?v=2" width="1600" height="1000" alt="The Learn page in Bengali" loading="lazy"><img src="case/mm/l-kn.webp?v=2" width="1600" height="1000" alt="The Learn page in Kannada" loading="lazy"><img src="case/mm/l-pa.webp?v=2" width="1600" height="1000" alt="The Learn page in Punjabi" loading="lazy">
                 </div>
                 <p class="mm-note">The Learn page in eight languages. The translations are first drafts.</p>
               </div>
