@@ -517,6 +517,18 @@ html.case-open,html.case-open body{overflow:hidden}
 .cs-intro{margin-top:20px;font-size:clamp(15.5px,1.2vw,17px);color:var(--body);max-width:50ch;line-height:1.6}
 .cs-media{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:#ddd;box-shadow:0 40px 80px -46px rgba(27,28,40,.55),0 0 0 1px var(--line)}
 .cs-media img{width:100%;height:100%;object-fit:cover}
+.ux4{margin-top:clamp(28px,5vh,48px)}
+.ux4-in{margin:28px 0 8px}
+.ux4-k{font-size:12.5px;color:var(--muted);letter-spacing:.01em;margin:0 0 10px}
+.ux4-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ux4-g>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px}
+.ux4-g span{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.01em}
+.ux4-g p{margin:8px 0 0;font-size:15px;font-weight:500;letter-spacing:-.015em;color:var(--ink);line-height:1.4}
+.ux4-g .ux4-out{background:#dff3ee;border-color:rgba(63,191,173,.35)}
+.ux4-src{margin:12px 0 0;font-size:13px;color:var(--body);line-height:1.5}
+.ux4-src b{font-weight:600;color:var(--ink);margin-right:4px}
+@media (max-width:960px){.ux4-g{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ux4-g{grid-template-columns:1fr}}
 .cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
 .cs-meta>div{padding:18px 18px 18px 0;border-top:1px solid rgba(27,28,40,.14)}
 .cs-meta dt{font-size:12.5px;color:var(--muted);letter-spacing:.01em}
@@ -2910,6 +2922,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <div><h5>My part</h5><p>The interns started Argos under our CTO. I designed the flows, made most of the UI and UX calls, built the pet template and drew every pet. The developers built the backend.</p></div>
                 <div><h5>Chonky’s wardrobe</h5><p>Chonky is the 3D pet from the film, rendered in Blender. A camera flies around him while the outfits change on the beat. Turn the sound on, or jump to a look.</p></div>
               </div>
+              <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Anyone who spends the whole day at a computer.</p></div><div><span>Where they are</span><p>At their desk, between one task and the next.</p></div><div><span>Before</span><p>A desktop is all windows and work. Nothing on it is there for them.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>A small friend on the screen that keeps them company and never gets in the way.</p></div></div><p class="ux4-src"><b>Based on</b> Our own days at desks, plus feedback from the team as the pets came together. No formal study yet.</p></section>
               <div class="chw" data-chw><div class="chw-stage"><video src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-wardrobe.mp4" poster="case/calfus/chonky-wardrobe.jpg" muted loop playsinline preload="metadata" aria-label="Chonky’s wardrobe: a camera flies around Chonky as the outfits change"></video><button type="button" class="ev-snd" data-chsnd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button></div><div class="chw-chips" role="group" aria-label="Jump to a look"><button type="button" data-t="0" aria-pressed="true">Crown</button><button type="button" data-t="4.9" aria-pressed="false">Wizard</button><button type="button" data-t="12.6" aria-pressed="false">Chef</button><button type="button" data-t="19.5" aria-pressed="false">Viking</button><button type="button" data-t="34.9" aria-pressed="false">Bunny</button><button type="button" data-t="50.2" aria-pressed="false">Varsity</button><button type="button" data-t="69.4" aria-pressed="false">Pirate</button><button type="button" data-t="76.9" aria-pressed="false">Santa</button><button type="button" data-t="85.45" aria-pressed="false">Raincoat</button></div></div>
 <script>(()=>{const w=document.currentScript.previousElementSibling,v=w.querySelector("video"),b=w.querySelector("[data-chsnd]"),sp=b.querySelector("span"),bs=[...w.querySelectorAll(".chw-chips button")];let on=false;const show=()=>{const u=!v.muted;b.setAttribute("aria-pressed",u);b.setAttribute("aria-label",u?"Turn sound off":"Turn sound on");sp.textContent=u?"Sound on":"Turn on sound"};const play=()=>{v.muted=!on;const r=v.play();if(r)r.catch(()=>{on=false;v.muted=true;show();v.play().catch(()=>{})});show()};b.addEventListener("click",e=>{e.stopPropagation();on=v.muted;play()});v.addEventListener("click",e=>{e.stopPropagation();v.paused?play():v.pause()});bs.forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();v.currentTime=+x.dataset.t+0.5;play()}));v.addEventListener("timeupdate",()=>{let k=0;bs.forEach((x,j)=>{if(v.currentTime>=+x.dataset.t)k=j});bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===k))});new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)play();else{v.pause();on=false;v.muted=true;show()}}),{threshold:.25}).observe(w)})()</script>
 
@@ -2944,6 +2957,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <div><h5>My part</h5><p>Built with two developers, as equals. They handled most of the code. I set the design language, drew the characters, polished the UI and added the small jittery details. We built the world together.</p></div>
                 <div><h5>How this was made</h5><p>Every frame is the real game at its highest settings, rendered one frame at a time at 60fps while a script flies the camera and walks the characters through each place. Nothing in the film is a mockup.</p></div>
               </div>
+              <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Players who want a world to wander, not just a level to clear.</p></div><div><span>Where they are</span><p>Inside the game, walking from the lobby through Pune, the airport and the offices.</p></div><div><span>Before</span><p>A game world can look right and still feel empty and still.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>A village that feels alive: small jittery details, characters with personality, places worth stopping in.</p></div></div><p class="ux4-src"><b>Based on</b> Playtesting inside our 3-person team.</p></section>
               <div class="tf-brand">
                 <h5 class="cfp-sub">The brand</h5>
                 <p class="tf-lede">Tokenfall had no brand of its own, so I made this board for the case study. The logo and colours come from the game: the sky of the loading screen, the cream panels, and the orange and magenta of the sticker logo. Every picture is a frame from the film above.</p>
@@ -2980,6 +2994,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <div><h5>My part</h5><p>Every design here is mine: the name’s look, the logo, the brand board, the web app, the mobile app and the landing page. Developers are now building the product from these designs.</p></div>
                 <div><h5>What MoneyMitra does</h5><p>It reads the papers a salaried person already has, like payslips, Form 16 and bank statements, and turns them into one clear picture: what is yours to spend, what tax you owe and the next move that saves you money.</p></div>
               </div>
+              <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Salaried people in India who file their taxes every year.</p></div><div><span>Where they are</span><p>July, with Form 16 in one email, AIS on a tax portal and payslips in a drawer.</p></div><div><span>Before</span><p>27 screens on the government portal, or paying a CA so they don’t have to know.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>Open one screen and know what is theirs to spend, what tax they owe and the next move. Filing takes 6 steps.</p></div></div><p class="ux4-src"><b>Based on</b> Interviews with salaried colleagues who file every year, and a walk through the real portal.</p></section>
 
               <div class="mm-ch"><span>01</span><h4>The problem</h4></div>
               <p class="ev-p">Every July, salaried India meets its money in a panic. Form 16 sits in one email, AIS on a tax portal and payslips in a drawer. Filing on the government portal means 27 screens. In the MoneyMitra design it is 6 steps, and Mitra has already read the documents.</p>
@@ -3186,6 +3201,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <div><h5>My part</h5><p>Envelope is Qubit’s product, built at Schrödinger’s Sprint, a Calfus hackathon. I made its brand assets, demo videos and visuals: the logo, the films, a series in nine parts, the reels and the posts. I also handled the media.</p></div>
                 <div><h5>What Envelope does</h5><p>It sits between AI agents and industrial robots. The AI proposes a move. Envelope checks it for speed, zone, force and reach, then allows it, holds it for a person to approve, or blocks it. Every decision is logged.</p></div>
               </div>
+              <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Engineers and operators who work next to industrial robots.</p></div><div><span>Where they are</span><p>On the factory floor, inside the robot’s reach, while an AI agent sends it moves.</p></div><div><span>Before</span><p>An AI could send a robot a move that no person ever checked.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>Every move is checked first. Safe ones run, risky ones wait for a person’s OK, unsafe ones are blocked, and every decision is logged.</p></div></div><p class="ux4-src"><b>Based on</b> What Qubit built at the hackathon. My films show this person in the cell.</p></section>
 
               <h4 class="ev-h">The identity</h4>
               <p class="ev-p">The l in Envelope is a robot arm on its base, with an orange gripper reaching over the o. Klein blue is the field, and orange is the one warm thing.</p>
@@ -3296,6 +3312,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     <div><dt>Scope</dt><dd>Core product flows</dd></div>
     <div><dt>Product</dt><dd>Curated, community-driven event platform</dd></div>
   </dl></div>
+  <div class="cs"><section class="ux4" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Working professionals, mostly 22–32, new to a city or tired of the apps, who want to meet people in person. Plus the hosts who run the events.</p></div><div><span>Where they are</span><p>On their phone, choosing a trip or meetup run by someone they have never met.</p></div><div><span>Before</span><p>Swiping apps feel like a job, and walking into a room of strangers is awkward. Hosts handle tickets, check in and payouts themselves.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>Meeting people stops feeling like a date. A shared plan and Bonfire’s icebreakers turn strangers into friends, or maybe more. Every event is checked first, so it feels safe to show up.</p></div></div><p class="ux4-src"><b>Based on</b> The live product and a side by side study against District. The research files stay under NDA.</p></section></div>
   <div class="cs ccf-wrap">
     <figure class="ccf spf rv">
       <div class="ccf-box">
@@ -3491,6 +3508,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     <div><dt>Scope</dt><dd>SaaS dashboard redesign and workflow optimization</dd></div>
     <div><dt>Surfaces</dt><dd>SaaS platform and marketing site</dd></div>
   </dl></div>
+  <div class="cs"><section class="ux4" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Engineers and buyers with a CAD file and a deadline.</p></div><div><span>Where they are</span><p>Mid project, comparing manufacturing vendors, ready to order.</p></div><div><span>Before</span><p>A heavy upload, no clear first step and no sense of progress. Some picked up the phone and called instead.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>Drop in a file, see a quote and know the next step, without having to call.</p></div></div><p class="ux4-src"><b>Based on</b> A self audit, five competitor platforms and what the founder heard. No direct user access.</p></section></div>
   <div class="cs ccf-wrap">
     <figure class="ccf rv">
       <div class="ccf-box">
@@ -4008,6 +4026,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     <div><dt>Scope</dt><dd>Mobile-first Shopify design and launch</dd></div>
     <div><dt>Audience</dt><dd>Indian women aged 16–35</dd></div>
   </dl></div>
+  <div class="cs"><section class="ux4" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Indian women aged 16–35 who like Indo-western cotton clothes.</p></div><div><span>Where they are</span><p>On Instagram, on their phone, tapping through to a brand they just found.</p></div><div><span>Before</span><p>The old site gave them no story, no structure and no reason to trust a new label.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>Feels premium in the first scroll. Size, fabric, shipping and returns are clear before they reach the cart.</p></div></div><p class="ux4-src"><b>Based on</b> The founder’s knowledge of her customers and how they shop. There was no time for user research in two weeks.</p></section></div>
   <div class="cs ccf-wrap">
     <figure class="ccf swf rv">
       <div class="ccf-box">
@@ -4194,6 +4213,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     <div><dt>Scope</dt><dd>Research and UX design for Teerth Yatra journeys</dd></div>
     <div><dt>Output</dt><dd>High-fidelity Figma prototype</dd></div>
   </dl></div>
+  <div class="cs"><section class="ux4" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Pilgrims, many aged 50 or older, travelling with their families.</p></div><div><span>Where they are</span><p>Planning a yatra across Google Maps, WhatsApp groups, IRCTC and family advice.</p></div><div><span>Before</span><p>No single trusted plan. Prices, routes, stays and temple rules are scattered.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>One calm plan for temples, cities and stays, with clear prices, so the trip feels spiritual, not stressful.</p></div></div><p class="ux4-src"><b>Based on</b> Field visits to temple trusts in Pune, interviews with pilgrims and 91 survey responses.</p></section></div>
   <div class="cs ccf-wrap">
     <figure class="ccf ctf rv">
       <div class="ccf-box">
