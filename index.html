@@ -2389,6 +2389,39 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .chw-chips button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 /* landing page */
 .agx-go video{pointer-events:none}.agx-go .ev-snd{top:auto;bottom:14px;right:14px}.agx-go:hover .ev-snd{background:rgba(10,12,20,.78)}.agx-go:focus-visible{border-radius:20px}
+/* Aetherion: a made-up agent in four dummy screens */
+.dmy{--fc:#c9d1f2}.dmy[data-k="1"]{--fc:#a9bdf8}.dmy[data-k="2"]{--fc:#f4cd74}.dmy[data-k="3"]{--fc:#9adcb0}
+.dmy-stage{display:grid;justify-items:center;padding:clamp(20px,4vw,44px) clamp(12px,3vw,32px) clamp(24px,5vw,56px);border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.dmy-fr{width:100%;max-width:600px}.dmy-l{margin:0 0 8px;font-size:13px;line-height:20px;font-weight:500;color:#4257b8}
+.dmy-win{border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(27,28,40,.07),0 34px 60px -36px rgba(27,28,40,.5)}
+.dmy-top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(27,28,40,.08);font-size:15px;letter-spacing:-.01em;color:var(--ink)}.dmy-top b{font-weight:600}
+.dmy-s{display:inline-flex;align-items:center;gap:7px;height:28px;margin-left:auto;padding:0 11px 0 9px;border-radius:14px;background:rgba(27,28,40,.05);font-size:13px;font-weight:600}.dmy-s::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:inset 0 0 0 1px rgba(27,28,40,.16);transition:background .5s var(--ease)}
+.dmy-f{position:relative;flex:none;width:36px;height:36px;border-radius:12px;background:var(--fc);transition:background .5s var(--ease)}
+.dmy-f::before,.dmy-f::after{content:"";position:absolute;top:13px;left:10px;width:5px;height:9px;border-radius:3px;background:var(--ink);animation:dmy-bl 4.6s infinite}.dmy-f::after{left:21px}
+.dmy[data-k="1"] .dmy-f::before,.dmy[data-k="1"] .dmy-f::after{animation:dmy-lk 2.6s var(--ease) infinite}
+.dmy[data-k="2"] .dmy-f::before,.dmy[data-k="2"] .dmy-f::after{top:11px;height:12px;animation:none}
+.dmy[data-k="3"] .dmy-f::before,.dmy[data-k="3"] .dmy-f::after{top:14px;box-sizing:border-box;width:9px;height:6px;margin-left:-2px;border:2.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;background:none;animation:none}
+@keyframes dmy-bl{0%,93%,100%{transform:none}96%{transform:scaleY(.12)}}@keyframes dmy-lk{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@keyframes dmy-sp{to{transform:rotate(1turn)}}
+.dmy-b{display:grid}.dmy-b>section{grid-area:1/1;display:flex;flex-direction:column;min-width:0;padding:22px 24px 24px;visibility:hidden;opacity:0;transform:translateY(10px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s}
+.dmy-b>section.on{visibility:visible;opacity:1;transform:none;transition:opacity .45s var(--ease) .12s,transform .6s var(--ease) .12s,visibility 0s}
+.dmy-b p{margin:0;max-width:none}.dmy-b [tabindex]:focus{outline:none}
+.dmy-b .dmy-h{font-size:clamp(20px,2.4vw,24px);line-height:1.25;font-weight:600;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}.dmy-b .dmy-n{font-size:15px;line-height:22px;color:var(--muted)}.dmy-h+.dmy-n{margin-top:4px}
+.dmy-b .dmy-q{margin:12px 0 28px;font-size:clamp(21px,2.8vw,28px);line-height:1.62;font-weight:500;letter-spacing:-.025em;color:var(--ink)}
+.dmy-t{display:inline-flex;align-items:center;gap:.34em;padding:.12em .42em;border-radius:.36em;background:#e3e8fb;color:#2c3f9e;font:inherit;line-height:1.2;letter-spacing:inherit;white-space:nowrap;cursor:pointer;transition:background .25s var(--ease),transform .25s var(--ease)}.dmy-t::after{content:"";width:.24em;height:.24em;margin:-.12em .08em 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.6}
+.dmy-t:active{transform:scale(.96)}@media (hover:hover){.dmy-t:hover{background:#d3dbf9}}
+.dmy-e{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:20px}.dmy-e .btn:last-child:not(:only-child){margin-left:auto}.dmy .btn.dmy-2{background:rgba(27,28,40,.07);color:var(--ink)}
+.dmy-sw{display:inline-flex;align-items:center;gap:10px;min-height:36px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}.dmy-sw input{position:absolute;opacity:0;pointer-events:none}
+.dmy-sw i{position:relative;flex:none;width:40px;height:24px;border-radius:12px;background:rgba(27,28,40,.22);transition:background .3s var(--ease)}.dmy-sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(27,28,40,.3);transition:transform .35s var(--ease)}.dmy-sw input:checked+i{background:#1d8a51}.dmy-sw input:checked+i::after{transform:translateX(16px)}.dmy-sw input:focus-visible+i{outline:2px solid var(--teal);outline-offset:3px}
+.dmy-st{display:grid;gap:14px;margin:20px 0 0;padding:0;list-style:none}.dmy-st li{display:grid;grid-template-columns:22px 1fr;gap:12px;margin:0;color:var(--ink);opacity:.42;transition:opacity .4s var(--ease)}.dmy-st li:is(.now,.ok,.hm){opacity:1}
+.dmy-st b{display:block;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.01em}.dmy-st small{display:block;font-size:14px;line-height:20px;color:var(--muted);transition:opacity .4s var(--ease)}.dmy-st li:not(.now,.ok,.hm) small{opacity:0}
+.dmy-st i{position:relative;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(27,28,40,.2);transition:background .3s var(--ease)}.dmy-st .now i{box-shadow:none;border:2.5px solid #d9e0fb;border-top-color:#4766d8;animation:dmy-sp .9s linear infinite}
+.dmy-st .ok i{background:#1d8a51;box-shadow:none}.dmy-st .ok i::after{content:"";position:absolute;left:8px;top:5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.dmy-st .hm i{background:#f4cd74;box-shadow:none}.dmy-st .hm i::after{content:"?";position:absolute;inset:0;font:700 13px/22px Inter,system-ui,sans-serif;text-align:center;color:var(--ink)}
+.dmy-o{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.dmy-o button{display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:#fff;text-align:left;font:inherit;color:var(--ink);box-shadow:0 0 0 1px rgba(27,28,40,.14);cursor:pointer;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}.dmy-o svg{display:block;width:100%;height:116px}
+.dmy-o button>span{display:block;padding:14px 16px 16px}.dmy-o b{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.01em}.dmy-o em{font-style:normal}.dmy-o small{display:block;margin-top:2px;font-size:14px;line-height:20px;color:var(--muted)}
+.dmy-o button:active{transform:scale(.985)}@media (hover:hover){.dmy-o button:hover{box-shadow:0 0 0 2px var(--ink)}}.dmy :is(.dmy-t,.btn,.dmy-o button):focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.dmy-say{display:grid;margin-top:16px}.dmy-say p{grid-area:1/1;margin:0;font-size:16px;line-height:1.55;color:var(--body);visibility:hidden;opacity:0;transition:opacity .35s var(--ease)}.dmy-say p.on{visibility:visible;opacity:1}.dmy-say b{margin-right:4px;font-weight:600;color:var(--ink)}
+@media (max-width:640px){.dmy .ba-tabs button{padding:0 11px;font-size:13.5px}.dmy-top{padding:12px 16px}.dmy-b>section{padding:18px 16px 16px}.dmy-o{grid-template-columns:1fr;gap:12px}.dmy-o button{flex-direction:row}.dmy-o svg{flex:none;width:104px;height:auto}.dmy-o button>span{flex:1;padding:14px}}
+@media (prefers-reduced-motion:reduce){.dmy *,.dmy *::before,.dmy *::after{animation:none!important;transition:none!important}}
 /* a real page opened on top of a case study: one bar, one way back */
 .site{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:var(--bg);opacity:0;transform:translateY(28px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 .site.on{opacity:1;transform:none}
@@ -3410,7 +3443,46 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!stop)play()
             </div>
             <div class="cfp" data-panel aria-label="Aetherion in detail">
               <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-aetherion.webp" alt="" width="96" height="96"><div><span class="cfp-k">Agentic AI platform · Figma</span><h3>Aetherion</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
-              <p class="cfp-one">I also did design work on Aetherion, Calfus’s agentic AI platform for enterprise teams.</p>
+              <p class="cfp-one">Designing how people work with AI agents.</p>
+              <div class="dmy" data-dmy data-k="0">
+                <div class="ba-top"><div class="ba-tabs" role="group" aria-label="Four dummy screens"><button type="button">Set up</button><button type="button">Working</button><button type="button">Needs you</button><button type="button">Done</button><i class="ba-ind" aria-hidden="true"></i></div><span class="ba-hint">Press Start and try it</span></div>
+                <div class="dmy-stage cf-canvas"><div class="dmy-fr">
+                  <p class="dmy-l">Dummy screen, not the real product</p>
+                  <div class="dmy-win">
+                    <div class="dmy-top"><i class="dmy-f" aria-hidden="true"></i><b>Weekend planner</b><span class="dmy-s" role="status">Draft</span></div>
+                    <div class="dmy-b">
+                      <section aria-label="Set up"><p class="dmy-n" tabindex="-1">What should it do?</p>
+                        <p class="dmy-q">Find a place for <button type="button" class="dmy-t" data-t="who" data-o="6 people|8 people|4 people" title="Click to change">6 people</button> <button type="button" class="dmy-t" data-t="where" data-o="in the hills|by the sea|near a lake" title="Click to change">in the hills</button> <button type="button" class="dmy-t" data-t="when" data-o="this weekend|next weekend" title="Click to change">this weekend</button> and stay under <button type="button" class="dmy-t" data-t="max" data-o="₹20,000|₹25,000|₹15,000" title="Click to change">₹20,000</button></p>
+                        <div class="dmy-e"><label class="dmy-sw"><input type="checkbox" role="switch" checked><i aria-hidden="true"></i>Ask me before paying</label><button type="button" class="btn btn-sm" data-dm="run">Start</button></div></section>
+                      <section aria-label="Working"><p class="dmy-h" tabindex="-1">Looking for a place <span data-v="where">in the hills</span></p><p class="dmy-n">You can leave. I’ll call you when I need you.</p>
+                        <ul class="dmy-st"><li><i aria-hidden="true"></i><span><b>Read the request</b><small><span data-v="who">6 people</span>, <span data-v="when">this weekend</span>, under <span data-v="max">₹20,000</span></small></span></li><li><i aria-hidden="true"></i><span><b>Check what’s free</b><small>14 places, 9 of them full</small></span></li><li><i aria-hidden="true"></i><span><b>Compare the last five</b><small>Beds, price and distance</small></span></li><li><i aria-hidden="true"></i><span><b><span data-ask="0"><span>Ask you before paying</span><span hidden>Book the best one</span></span></b><small><span data-ask="1"><span>Nothing gets booked without you</span><span hidden>You let me decide</span></span></small></span></li></ul>
+                        <div class="dmy-e"><button type="button" class="btn btn-sm dmy-2" data-dm="0">Stop</button></div></section>
+                      <section aria-label="Needs you"><p class="dmy-h" tabindex="-1">Two places fit. Which one?</p><p class="dmy-n">You wanted a say before I pay.</p>
+                        <div class="dmy-o"><button type="button" data-pick="Pine House|₹12,400"><svg viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#dcebe0" d="M0 0h240v100H0z"/><path fill="#c5dccb" d="M0 78h240v22H0z"/><path fill="#8dbb9a" d="M34 78l16-44 16 44zM58 78l12-32 12 32zM182 78l15-42 15 42z"/><path fill="#fff" d="M96 48h56v34H96z"/><path fill="#4f7d5f" d="M88 50l36-26 36 26z"/><path fill="#35594a" d="M117 60h14v22h-14z"/><path fill="#f6d27a" d="M102 57h9v9h-9zM137 57h9v9h-9z"/></svg><span><b>Pine House<em>₹12,400</em></b><small>Cheaper, but one hour further.</small></span></button><button type="button" data-pick="Blue Door|₹14,800"><svg viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#e2e8fa" d="M0 0h240v100H0z"/><circle cx="190" cy="28" r="12" fill="#f6d27a"/><path fill="#cdd6f3" d="M0 78h240v22H0z"/><path fill="#fff" d="M84 40h72v42H84z"/><path fill="#8d97c4" d="M78 34h84v9H78z"/><path fill="#4766d8" d="M111 54h18v28h-18z"/><path fill="#b9c6f0" d="M91 52h12v12H91zM137 52h12v12h-12z"/></svg><span><b>Blue Door<em>₹14,800</em></b><small>Closer, but two share a sofa bed.</small></span></button></div>
+                        <div class="dmy-e"><button type="button" class="btn btn-sm dmy-2" data-dm="run">Neither, keep looking</button></div></section>
+                      <section aria-label="Done"><p class="dmy-h" tabindex="-1">Booked: <span data-v="name">Pine House</span></p><p class="dmy-n"><span data-v="who">6 people</span>, <span data-v="when">this weekend</span></p>
+                        <ul class="dmy-st"><li class=ok><i aria-hidden="true"></i><span><b>Paid <span data-v="price">₹12,400</span></b><small><span data-ask="2"><span>After you said yes</span><span hidden>You let me decide, so I took the cheaper one</span></span></small></span></li><li class=ok><i aria-hidden="true"></i><span><b>Saved the address and the receipt</b><small>Ready when you leave</small></span></li><li class=hm><i aria-hidden="true"></i><span><b>Couldn’t check the arrival time</b><small>Call them if you’ll be there before 3 pm</small></span></li></ul>
+                        <div class="dmy-e"><button type="button" class="btn btn-sm dmy-2" data-dm="undo">Undo</button><button type="button" class="btn btn-sm" data-dm="0">Start again</button></div></section>
+                    </div>
+                  </div>
+                </div></div>
+                <div class="dmy-say"><p><b>1.</b> Limits come first. People say what it may do before it starts.</p><p><b>2.</b> Show the steps, so nobody has to sit and watch.</p><p><b>3.</b> Ask only when it matters, and say what the trade-off is.</p><p><b>4.</b> Give a receipt: what it did, what it isn’t sure about, and a way back.</p></div>
+              </div>
+              <script>(()=>{const s=document.currentScript.parentElement.querySelector("[data-dmy]"),$=q=>[...s.querySelectorAll(q)],tabs=$(".ba-tabs button"),ind=s.querySelector(".ba-ind"),scr=$(".dmy-b>section"),say=$(".dmy-say p"),st=s.querySelector(".dmy-s"),sw=s.querySelector(".dmy-sw input"),run=$(".dmy-b>section:nth-child(2) li"),N=["Draft","Working","Needs you","Done"];let k=0,T=[];
+const set=(n,t)=>$('[data-v="'+n+'"]').forEach(x=>x.textContent=t),put=()=>{ind.style.setProperty("--w",tabs[k].offsetWidth+"px");ind.style.setProperty("--x",tabs[k].offsetLeft+"px")};
+const step=n=>run.forEach((x,i)=>x.className=i<n?"ok":i===n?"now":"");
+// i: which screen, on: move to the next screen when the steps are finished
+const go=(i,on)=>{T.forEach(clearTimeout);T=[];const had=s.querySelector(".dmy-b").contains(document.activeElement);k=i;s.dataset.k=i;st.textContent=N[i];tabs.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));scr.forEach((x,j)=>{x.classList.toggle("on",j===i);x.inert=j!==i});say.forEach((x,j)=>x.classList.toggle("on",j===i));put();if(had)scr[i].querySelector("[tabindex]").focus({preventScroll:true});
+if(i===1){step(0);[900,2100,3400].forEach((t,n)=>T.push(setTimeout(step,t,n+1)));if(on)T.push(setTimeout(()=>go(sw.checked?2:3),4600))}};
+const pick=x=>{const [n,p]=x.split("|");set("name",n);set("price",p)};
+tabs.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
+$(".dmy-t").forEach(b=>b.addEventListener("click",()=>{const o=b.dataset.o.split("|"),t=o[(o.indexOf(b.textContent)+1)%o.length];b.textContent=t;set(b.dataset.t,t)}));
+sw.addEventListener("change",()=>$("[data-ask]").forEach(x=>{x.children[0].hidden=!sw.checked;x.children[1].hidden=sw.checked}));
+$("[data-pick]").forEach(b=>b.addEventListener("click",()=>{pick(b.dataset.pick);go(3)}));
+$("[data-dm]").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.dm;if(g==="run"){pick("Pine House|₹12,400");go(1,true)}else go(g==="undo"?(sw.checked?2:0):0)}));
+go(0);new ResizeObserver(put).observe(s)})();</script>
+              <div class="cfp-row"><div><h5>My part</h5><p>I worked across it in Figma. I talked to people who use it, mapped their journey, drew the flows for building and following an agent, designed screens, checked the design system, tried prototypes with people and wrote things up for the developers.</p></div><div><h5>What Aetherion is</h5><p>Calfus’s own agentic AI platform for enterprise teams. People set up AI agents there and hand them work.</p></div></div>
+              <dl class="why"><div><dt>Why dummy screens</dt><dd>The real ones belong to Calfus. A made-up agent shows how I think without showing the product.</dd></div><div><dt>Where it helps</dt><dd>Any product where AI does the work and a person has to trust the result.</dd></div><div><dt>As a UX designer</dt><dd>An agent works while you look away. The design has to say what it’s doing, and when it needs you.</dd></div></dl>
             </div>
           </article>
 
