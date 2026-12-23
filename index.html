@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Aditya Verma","jobTitle":"UX and Product Designer","worksFor":{"@type":"Organization","name":"Calfus"},"alumniOf":"MIT World Peace University, Pune","knowsAbout":["UX design","Product design","B2B SaaS","Fintech","E-commerce","Shopify","User research","Usability testing","Information architecture","Design systems","Complex workflows","Web apps","Mobile apps","Brand identity","Prototyping","Figma","Claude Code"]}</script>
 <meta name="theme-color" content="#f1ece9">
-<link rel="icon" href="av-icon-dark.png?v=4" media="(prefers-color-scheme: light)"><link rel="icon" href="av-icon.png?v=4" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" href="adi-tab-32.png?v=1" sizes="32x32"><link rel="icon" href="adi-tab.svg?v=1" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
@@ -92,7 +92,12 @@ p,li,figcaption,blockquote{text-wrap:pretty}
 .nav.on-dark{--n-ink:#f4f1ee;--n-muted:#8a8e9b;--n-btn-fg:var(--ink);--n-glass:rgba(17,20,27,.6)}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.015em}
 .brand .px{width:20px;height:20px}
-.avi{width:26px;height:26px;margin:-3px -2px -3px -3px;border-radius:7px}
+.avi{width:28px;height:28px;margin:-4px -2px;flex:none;overflow:visible}
+.adi-b,.adi-e{transform-box:view-box;transform-origin:50px 50px}.adi-b{transition:transform .6s cubic-bezier(.34,1.45,.5,1)}.adi-e{transform:translate(calc(var(--x,0)*1px),calc(var(--y,0)*1px));transition:transform .16s ease-out}
+.adi-e rect{transform-box:fill-box;transform-origin:center;transition:transform .08s}.adi.blink rect{transform:scaleY(.1)}
+@media (hover:hover){.brand:hover .adi-b{transform:rotate(180deg)}.brand:hover .adi-e{transform:translate(calc(var(--x,0)*-1px),calc(var(--y,0)*-1px))}}
+@media (prefers-reduced-motion:reduce){.adi *{transition:none!important}.brand:hover .adi-b{transform:none}}
+.nav .b-s{display:none}@media (max-width:430px){.nav .b-l{display:none}.nav .b-s{display:inline}}
 .nav-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:30px}
 .nav-links a{font-size:15px;color:var(--n-muted);transition:color .25s}
 .nav-links a:hover,.nav-links a.active{color:var(--n-ink)}
@@ -2585,7 +2590,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 <!-- ============ LOADER ============ -->
 <div class="loader" id="loader" aria-hidden="true">
   <canvas class="ld-canvas" id="ldCanvas"></canvas>
-  <div class="ld-top"><span class="ld-brand"><img class="avi" src="av-icon.png?v=4" width="64" height="64" alt="">Aditya Verma</span><span class="ld-year">UX Portfolio · 2026</span></div>
+  <div class="ld-top"><span class="ld-brand"><svg class="avi adi" viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><g class="adi-b"><path d="M50 6C60 6 65.5 11.5 68.6 19.4L91.6 77.4C96 88.6 89.4 95 79.6 95L72.6 95C65.8 95 63.2 91.2 61 85C58.8 78.6 55.6 75 50 75C44.4 75 41.2 78.6 39 85C36.8 91.2 34.2 95 27.4 95L20.4 95C10.6 95 4 88.6 8.4 77.4L31.4 19.4C34.5 11.5 40 6 50 6Z" fill="#ff7d4a"/><g class="adi-e"><rect x="33.6" y="39.7" width="10.8" height="19.6" rx="5.4" fill="#1b1c28"/><rect x="55.6" y="39.7" width="10.8" height="19.6" rx="5.4" fill="#1b1c28"/></g></g></svg>Aditya Verma</span><span class="ld-year">UX Portfolio · 2026</span></div>
   <div class="ld-stack" id="ldStack">
     <span class="ld-card"><img src="assets/cover-spotlyte.png" width="1024" height="689" alt="" style="object-position:0% 50%"></span>
     <span class="ld-card"><img src="assets/photo-field.jpg" width="1024" height="683" alt="" style="object-position:22% 50%"></span>
@@ -2605,7 +2610,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 
 <!-- ============ NAV ============ -->
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Aditya Verma, home"><img class="avi" src="av-icon-dark.png?v=4" width="64" height="64" alt=""><span>Aditya Verma</span></a>
+  <a class="brand" href="#top" aria-label="Aditya Verma, home"><svg class="avi adi" viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><g class="adi-b"><path d="M50 6C60 6 65.5 11.5 68.6 19.4L91.6 77.4C96 88.6 89.4 95 79.6 95L72.6 95C65.8 95 63.2 91.2 61 85C58.8 78.6 55.6 75 50 75C44.4 75 41.2 78.6 39 85C36.8 91.2 34.2 95 27.4 95L20.4 95C10.6 95 4 88.6 8.4 77.4L31.4 19.4C34.5 11.5 40 6 50 6Z" fill="#ff7d4a"/><g class="adi-e"><rect x="33.6" y="39.7" width="10.8" height="19.6" rx="5.4" fill="#1b1c28"/><rect x="55.6" y="39.7" width="10.8" height="19.6" rx="5.4" fill="#1b1c28"/></g></g></svg><span>Aditya Verma</span></a>
   <nav class="nav-links" aria-label="Primary">
     <a href="#top" data-spy="top" class="active">Home</a>
     <a href="#work" data-spy="work">Work</a>
@@ -2614,7 +2619,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
     <a href="#contact" data-spy="contact">Contact</a>
   </nav>
   <div class="nav-right">
-    <a class="btn" href="Aditya_Verma_Resume.pdf" download="Aditya_Verma_Resume.pdf">Download resume <svg class="arr-ur" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8M4.5 7.5L8 11l3.5-3.5M3.5 13h9"/></svg></a>
+    <a class="btn" href="Aditya_Verma_Resume.pdf" download="Aditya_Verma_Resume.pdf"><span class="b-l">Download resume</span><span class="b-s">Resume</span> <svg class="arr-ur" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8M4.5 7.5L8 11l3.5-3.5M3.5 13h9"/></svg></a>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
   </div>
 </header>
@@ -7782,6 +7787,18 @@ window.initMM = root => {
 };
 // the Calfus page is built when it is opened, so the panel is wired then (and now, if the page loaded straight onto it)
 initMM(document.getElementById('caseBody'));
+
+/* ---------- Adi, the logo: he blinks now and then, and his eyes follow the pointer ---------- */
+(() => {
+  const all = [...document.querySelectorAll('.adi')], me = document.querySelector('.brand .adi');
+  if (!me || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const blink = () => { all.forEach(a => a.classList.add('blink')); setTimeout(() => all.forEach(a => a.classList.remove('blink')), 130); setTimeout(blink, 2600 + Math.random() * 3400); };
+  setTimeout(blink, 900);
+  if (!matchMedia('(hover: hover)').matches) return;
+  let raf = 0, x = 0, y = 0;
+  const look = () => { raf = 0; const b = me.getBoundingClientRect(), dx = x - b.x - b.width / 2, dy = y - b.y - b.height / 2, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 160); me.style.setProperty('--x', (dx / l * 7 * k).toFixed(1)); me.style.setProperty('--y', (dy / l * 6 * k).toFixed(1)); };
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; raf = raf || requestAnimationFrame(look); }, { passive: true });
+})();
 </script>
 </body>
 </html>
