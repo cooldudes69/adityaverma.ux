@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chonky Studio</title>
+  <style>
+    :root {
+      --bg: #08080e;
+      --panel: #11111a;
+      --surface: #181825;
+      --surface-hover: #222234;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f8;
+      --muted: #8e94a8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Unified Control Primitives */
+    .seg-group {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 10px;
+      background: rgba(12, 12, 20, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .seg-btn {
+      padding: 5px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; line-height: 1.2;
+      color: var(--muted); background: transparent; border: none;
+      cursor: pointer; transition: all 140ms ease; white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 1px 6px rgba(99, 102, 241, 0.4);
+    }
+    .seg-btn.glass-active {
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+    }
+
+    .ui-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 500; line-height: 1.2;
+      color: #d4d7e3; background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer; transition: all 130ms ease; white-space: nowrap;
+    }
+    .ui-btn:hover { background: var(--surface-hover); color: #fff; border-color: var(--border-strong); }
+    .ui-btn.active {
+      background: var(--accent); color: #fff; border-color: rgba(129, 140, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25);
+    }
+    .ui-btn.glass {
+      background: rgba(12, 12, 20, 0.78);
+      backdrop-filter: blur(12px);
+    }
+    .ui-btn.glass.active {
+      background: rgba(99, 102, 241, 0.75);
+      border-color: rgba(165, 180, 252, 0.5);
+    }
+    .ui-btn.accent-outline {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+    .ui-btn.accent-outline:hover {
+      background: rgba(16, 185, 129, 0.26); color: #fff;
+    }
+
+    .section-label {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* Color Swatches */
+    .swatch {
+      width: 26px; height: 26px; border-radius: 9999px; cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      flex-shrink: 0;
+    }
+    .swatch:hover { transform: scale(1.15); z-index: 1; }
+    .swatch.active {
+      box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #ffffff;
+      transform: scale(1.06); z-index: 2;
+    }
+
+    /* Stage & Canvas */
+    canvas { touch-action: none; cursor: grab; display: block; background: #06060b; }
+    canvas:active { cursor: grabbing; }
+
+    /* Custom sleek range scrubber */
+    input[type="range"].studio-range {
+      -webkit-appearance: none; appearance: none;
+      height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); outline: none; cursor: pointer;
+    }
+    input[type="range"].studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 13px; height: 13px; border-radius: 999px;
+      background: #fff; border: 2px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45); cursor: pointer;
+    }
+
+    /* 2D Desktop Stage Themes */
+    .bg-mac { background: radial-gradient(circle at 24% 18%, #3c1f70 0%, #15142c 48%, #07070e 100%); }
+    .bg-light { background: linear-gradient(135deg, #eef2ff 0%, #fce7f3 50%, #e0f2fe 100%); }
+    .bg-dark { background: #07070d; }
+    .bg-alpha {
+      background-color: #191924;
+      background-image:
+        linear-gradient(45deg, #262636 25%, transparent 25%),
+        linear-gradient(-45deg, #262636 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #262636 75%),
+        linear-gradient(-45deg, transparent 75%, #262636 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    #petSprite {
+      position: absolute; bottom: 52px; width: 224px; height: 224px;
+      cursor: pointer; user-select: none; -webkit-user-drag: none;
+      will-change: transform, left;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Subtle inspector scrollbar */
+    .thin-scroll::-webkit-scrollbar { width: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+
+    /* Wardrobe Panel Controls */
+    .wardrobe-slot-btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 500;
+      color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; transition: all 120ms ease; white-space: nowrap;
+    }
+    .wardrobe-slot-btn:hover { color: #fff; background: var(--surface-hover); }
+    .wardrobe-slot-btn.active { background: var(--accent); color: #fff; border-color: rgba(129, 140, 248, 0.7); }
+    .wardrobe-slot-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: #34d399;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+    }
+    .wardrobe-item-btn {
+      display: flex; align-items: center; gap: 7px; text-align: left;
+      padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 500;
+      color: #d4d7e3; background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; transition: all 120ms ease; overflow: hidden;
+    }
+    .wardrobe-item-btn:hover { background: var(--surface-hover); color: #fff; border-color: var(--border-strong); }
+    .wardrobe-item-btn.active {
+      background: rgba(99, 102, 241, 0.24); color: #fff;
+      border-color: rgba(129, 140, 248, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
+    }
+    .wardrobe-dot {
+      width: 11px; height: 11px; border-radius: 999px; flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .wardrobe-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 500;
+      background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #e0e7ff; cursor: pointer; transition: all 120ms ease;
+    }
+    .wardrobe-chip:hover { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+  </style>
+<style id="dress-engine">
+html,body{color-scheme:light!important;background:transparent!important;overflow:hidden!important;margin:0}
+body *{visibility:hidden!important}
+#glCanvas{background:transparent!important;visibility:visible!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;cursor:grab}
+#glCanvas:active{cursor:grabbing}
+.hidden{display:none}
+</style>
+</head>
+<body class="select-none">
+  <div class="min-h-screen lg:h-screen flex flex-col max-w-[1440px] mx-auto px-4 py-3 gap-3">
+    <!-- ==================== UNIFIED TOP APP BAR ==================== -->
+    <header class="flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #ffca45 0%, #f24fb0 55%, #2563eb 100%);">
+          <span class="w-2.5 h-3.5 bg-white rounded-full opacity-95"></span>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-tight text-white">Chonky Studio</h1>
+          <p id="headerSubtitle" class="text-[11px] leading-tight text-[var(--muted)]">35-Bone Rig · 18 Animations · 48 Colourways</p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Segmented Control -->
+      <div class="seg-group" role="tablist">
+        <button id="tabBtn3D" class="seg-btn active" role="tab">3D Studio</button>
+        <button id="tabBtn2D" class="seg-btn" role="tab">2D Desktop Pet</button>
+      </div>
+
+      <!-- Right Status Badge -->
+      <div class="hidden sm:flex items-center gap-2 text-xs text-[var(--muted)]">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="globalStatus" class="font-mono text-[11px] text-slate-300">idle_breathe</span>
+      </div>
+    </header>
+
+    <!-- ==================== SPLIT WORKSPACE (STAGE + SIDE INSPECTOR) ==================== -->
+    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_356px] gap-3">
+
+      <!-- LEFT COLUMN: HERO STAGE (3D OR 2D) -->
+      <section class="relative flex flex-col min-h-[460px] lg:min-h-0 rounded-2xl overflow-hidden border border-[var(--border)] bg-[#06060b] shadow-2xl">
+
+        <!-- === 3D STAGE === -->
+        <div id="stage3D" class="relative flex-1 flex flex-col min-h-0">
+          <div class="relative flex-1 min-h-0">
+            <canvas id="glCanvas" class="w-full h-full"></canvas>
+
+            <!-- Top-Left: Render Mode -->
+            <div class="absolute top-3 left-3 seg-group">
+              <button data-shade="0" class="shade-btn seg-btn glass-active">HD Glow</button>
+              <button data-shade="1" class="shade-btn seg-btn">Clay</button>
+              <button data-shade="2" class="shade-btn seg-btn">Wire</button>
+            </div>
+
+            <!-- Top-Right: Viewport Helpers -->
+            <div class="absolute top-3 right-3 flex flex-wrap justify-end items-center gap-1.5">
+              <button id="btnGrab" class="ui-btn glass" title="Pick Up &amp; Drag Chonky (or Shift+Drag, or grab while Dizzy)">Pick Up</button>
+              <button id="btnGaze" class="ui-btn glass active" title="Subtle cursor-following gaze">Gaze</button>
+              <button id="btnProps" class="ui-btn glass active" title="Toggle 3D Props">Props</button>
+              <button id="btnSet" class="ui-btn glass active" title="Toggle 3D Set / Floor">Set</button>
+              <button id="btnRig" class="ui-btn glass">Rig X-Ray</button>
+              <button id="btnSpin" class="ui-btn glass">Turntable</button>
+              <button id="btnResetCam" class="ui-btn glass" title="Reset Camera (R)">Reset</button>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div id="statusMsg" class="absolute inset-0 flex items-center justify-center text-xs text-slate-300 bg-[#06060b]">
+              Loading Chonky 3D Studio…
+            </div>
+          </div>
+
+          <!-- Integrated Bottom Transport Bar -->
+          <div class="shrink-0 px-3.5 py-2.5 bg-[#0c0c14]/95 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
+            <button id="btnPlayPause" class="ui-btn !px-2.5 !py-1.5 min-w-[34px]" title="Play / Pause (Space)">⏸</button>
+
+            <div class="flex items-center gap-2.5 flex-1 min-w-[160px]">
+              <span id="frameReadout" class="font-mono text-[11px] text-slate-300 tabular-nums w-12">F01/48</span>
+              <input id="animScrubber" type="range" min="0" max="1000" value="0" class="studio-range flex-1" />
+            </div>
+
+            <div class="seg-group">
+              <button data-spd="0.5" class="spd-btn seg-btn !py-1 !px-2 font-mono text-[11px]">0.5×</button>
+              <button data-spd="1" class="spd-btn seg-btn active !py-1 !px-2 font-mono text-[11px]">1×</button>
+              <button data-spd="1.5" class="spd-btn seg-btn !py-1 !px-2 font-mono text-[11px]">1.5×</button>
+            </div>
+
+            <button id="btnLoopOneShot" class="ui-btn !py-1.5 text-[11px]" title="Toggle between chaining back to Idle or looping the selected clip">Auto-Chain</button>
+
+            <span class="hidden xl:inline text-[11px] text-[var(--muted)]">Drag orbit · Shift+drag pick up · Shake to dizzy</span>
+          </div>
+        </div>
+
+        <!-- === 2D DESKTOP PET STAGE === -->
+        <div id="stage2D" class="hidden relative flex-1 flex flex-col min-h-0">
+          <div id="desktopStage" class="bg-mac relative flex-1 min-h-[400px] overflow-hidden">
+            <!-- Top-Left: Backdrop Switcher -->
+            <div class="absolute top-3 left-3 seg-group">
+              <button data-bg="bg-mac" class="bg-btn seg-btn glass-active">Wallpaper</button>
+              <button data-bg="bg-light" class="bg-btn seg-btn">Light</button>
+              <button data-bg="bg-dark" class="bg-btn seg-btn">Dark</button>
+              <button data-bg="bg-alpha" class="bg-btn seg-btn">Alpha</button>
+            </div>
+
+            <!-- Top-Right: Format + Gaze + Auto Pet -->
+            <div class="absolute top-3 right-3 flex items-center gap-2">
+              <div class="seg-group">
+                <button data-fmt="png" class="fmt-btn seg-btn active">APNG</button>
+                <button data-fmt="gif" class="fmt-btn seg-btn">GIF</button>
+              </div>
+              <button id="btnGaze2D" class="ui-btn glass active" title="Subtle cursor-following gaze">Gaze: ON</button>
+              <button id="btnAuto" class="ui-btn glass active">Auto Pet: ON</button>
+            </div>
+
+            <!-- Live Transparent Chonky Sprite -->
+            <img id="petSprite" src="../assets/clips/idle_breathe.webp" alt="Chonky Desktop Pet" />
+
+            <!-- Simulated macOS Dock Baseline -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 h-12 px-4 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center gap-3 shadow-xl">
+              <div class="w-6 h-6 rounded-md bg-gradient-to-br from-sky-400 to-blue-600"></div>
+              <div class="w-6 h-6 rounded-md bg-gradient-to-br from-amber-300 to-orange-500"></div>
+              <div class="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-400 to-teal-600"></div>
+              <div class="w-6 h-6 rounded-md bg-gradient-to-br from-pink-400 to-purple-600"></div>
+              <div class="w-px h-5 bg-white/20"></div>
+              <span class="text-[11px] text-white/80 font-medium pr-1 whitespace-nowrap">Click poke · Double-click pet · Drag lift · Shake dizzy</span>
+            </div>
+          </div>
+
+          <!-- Consistent Bottom Bar for 2D Stage -->
+          <div class="shrink-0 px-3.5 py-2.5 bg-[#0c0c14]/95 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+            <div class="flex items-center gap-2">
+              <span>Cycles 384×384 · 15 fps · Locked baseline</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="petBtnFlip" class="ui-btn !py-1">Flip Facing</button>
+              <a href="pet_pack/states.json" target="_blank" class="ui-btn !py-1 text-indigo-300">states.json ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: UNIFIED SIDE INSPECTOR (ALWAYS VISIBLE NEXT TO STAGE) -->
+      <aside class="flex flex-col min-h-0 rounded-2xl border border-[var(--border)] bg-[var(--panel)] overflow-hidden">
+
+        <!-- === 3D INSPECTOR === -->
+        <div id="inspector3D" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <!-- Sub-panel Switcher: Clips / Wardrobe / Style -->
+          <div class="shrink-0 px-3 pt-3 pb-2 border-b border-[var(--border)] bg-[#0f0f18]">
+            <div class="seg-group w-full grid grid-cols-3">
+              <button id="subTabClips" class="seg-btn active text-center">Clips</button>
+              <button id="subTabWardrobe" class="seg-btn text-center">Wardrobe <span id="wardrobeCountBadge" class="opacity-75 text-[10px]"></span></button>
+              <button id="subTabStyle" class="seg-btn text-center">Style</button>
+            </div>
+          </div>
+
+          <div id="inspector3DScroll" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-4 space-y-5">
+          <!-- Animations Section -->
+          <div id="panelClips3D" class="space-y-3">
+            <div class="flex items-center justify-between gap-1.5">
+              <span id="animCountLabel" class="section-label">Animations (18)</span>
+              <div class="flex items-center gap-1">
+                <button id="btnJumpArc" class="ui-btn accent-outline !py-1 !px-2 text-[11px]">▶ Jump</button>
+                <button id="btnNapArc" class="ui-btn accent-outline !py-1 !px-2 text-[11px]">▶ Nap</button>
+                <button id="btnDizzyArc" class="ui-btn accent-outline !py-1 !px-2 text-[11px]">▶ Dizzy</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-[var(--muted)]">Core &amp; Locomotion</div>
+              <div id="grpCore" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-[var(--muted)]">Interactions</div>
+              <div id="grpInteract" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-[var(--muted)]">Jump, Sit &amp; Rig</div>
+              <div id="grpStates" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <div id="argosPhaseGroups3D" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Wardrobe Section (8 Slots, 86 Stackable 3D Items!) -->
+          <div id="panelWardrobe3D" class="hidden space-y-3.5">
+            <div class="flex items-center justify-between gap-1.5">
+              <div>
+                <div class="section-label">3D Wardrobe</div>
+                <div id="wardrobeSubtitle" class="text-[11px] text-[var(--muted)] mt-0.5">96 items · 9 stackable slots</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnWardrobeSurprise" class="ui-btn accent-outline !py-1 !px-2 text-[11px]" title="Equip a fun random outfit">Surprise me</button>
+                <button id="btnWardrobeClear" class="ui-btn !py-1 !px-2 text-[11px]" title="Remove all equipped items">Clear</button>
+              </div>
+            </div>
+
+            <div id="wardrobeConflictNote" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] bg-amber-500/15 border border-amber-400/30 text-amber-200">
+              Hat &amp; face items auto-hide while this clip's head prop is active.
+            </div>
+
+            <!-- Active Equipped Chips -->
+            <div id="wardrobeEquippedChips" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+
+            <!-- Slot Selector Grid -->
+            <div id="wardrobeSlotTabs" class="grid grid-cols-3 gap-1.5"></div>
+
+            <!-- Active Slot Item Grid -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="wardrobeActiveSlotTitle" class="text-[11px] font-medium text-indigo-300">Hats</span>
+                <button id="btnWardrobeShare" class="text-[10.5px] text-indigo-300 hover:text-white underline-offset-2 hover:underline">Copy ?wear URL</button>
+              </div>
+              <div id="wardrobeItemGrid" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Appearance Section (Gradients & Solid Colours right beside Chonky!) -->
+          <div id="panelStyle3D" class="hidden space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="section-label">Appearance</div>
+                <div id="activeSkinLabel" class="text-xs font-medium text-indigo-300 mt-0.5">Chonky Signature</div>
+              </div>
+              <div class="seg-group">
+                <button id="eyeWhiteBtn" class="seg-btn active !py-1 !px-2 text-[11px]">White Eyes</button>
+                <button id="eyeDarkBtn" class="seg-btn !py-1 !px-2 text-[11px]">Dark</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <span class="section-label">Gradients (26)</span>
+              <div id="gradientSwatches" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="space-y-2">
+              <span class="section-label">Colours (22)</span>
+              <div id="solidSwatches" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- === 2D PET INSPECTOR === -->
+        <div id="inspector2D" class="hidden flex-1 min-h-0 overflow-y-auto thin-scroll p-4 space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="section-label">Trigger Action</span>
+              <button id="petBtnJump" class="ui-btn accent-outline !py-1 !px-2.5 text-[11px]">▶ Jump Arc</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="petBtnIdle" class="ui-btn">Idle Breathe</button>
+              <button id="petBtnWave" class="ui-btn">Wave Hello</button>
+              <button id="petBtnPoke" class="ui-btn">Poke Squish</button>
+              <button id="petBtnPet" class="ui-btn">Pet Happy</button>
+              <button id="petBtnLook" class="ui-btn">Look Around</button>
+              <button id="petBtnThink" class="ui-btn">Think Idle</button>
+              <button id="petBtnSit" class="ui-btn">Sit Down</button>
+              <button id="petBtnSleep" class="ui-btn">Nap</button>
+              <button id="petBtnWalk" class="ui-btn">Walk</button>
+              <button id="petBtnRun" class="ui-btn">Run</button>
+              <button id="petBtnDizzy" class="ui-btn">Dizzy</button>
+              <button id="petBtnDangle" class="ui-btn">Pick Up</button>
+            </div>
+          </div>
+
+          <div class="h-px bg-[var(--border)]"></div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="petPackCountLabel" class="section-label">Rendered Pack (18 States)</span>
+              <span id="fmtBadge" class="text-[11px] font-mono text-indigo-300">APNG</span>
+            </div>
+            <div id="galleryGrid" class="space-y-3"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<script>
+// ==================== UNIFIED TAB & STATUS CONTROLLER ====================
+let activeTab = "3d";
+const tabBtn3D = document.getElementById("tabBtn3D");
+const tabBtn2D = document.getElementById("tabBtn2D");
+const stage3D = document.getElementById("stage3D");
+const stage2D = document.getElementById("stage2D");
+const inspector3D = document.getElementById("inspector3D");
+const inspector2D = document.getElementById("inspector2D");
+const globalStatus = document.getElementById("globalStatus");
+
+function switchTab(tab) {
+  activeTab = tab;
+  const is3D = tab === "3d";
+  stage3D.classList.toggle("hidden", !is3D);
+  inspector3D.classList.toggle("hidden", !is3D);
+  stage2D.classList.toggle("hidden", is3D);
+  inspector2D.classList.toggle("hidden", is3D);
+  tabBtn3D.classList.toggle("active", is3D);
+  tabBtn2D.classList.toggle("active", !is3D);
+  if (!is3D && window._init2DPet) window._init2DPet();
+  if (is3D && window._sync3DStatus) window._sync3DStatus();
+}
+tabBtn3D.addEventListener("click", () => switchTab("3d"));
+tabBtn2D.addEventListener("click", () => switchTab("2d"));
+
+// ==================== 3D STUDIO ENGINE ====================
+(async function () {
+  const statusEl = document.getElementById("statusMsg");
+  const grpCore = document.getElementById("grpCore");
+  const grpInteract = document.getElementById("grpInteract");
+  const grpStates = document.getElementById("grpStates");
+  let canvas = document.getElementById("glCanvas");
+
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+
+  let meta, raw, propsMeta = null, propsMeshes = [], propsDeforms = [];
+  let wardrobeMeta = null, wardrobeItems = new Map(), wardrobeBySlot = new Map(), hideHatFaceSet = new Set();
+  const equippedSlots = {}; // slotId -> itemId
+  try {
+    const [metaRes, binRes, pMetaRes, pBinRes, wMetaRes, wBinRes] = await Promise.all([
+      fetch("chonky_anim_meta.json?v=1"),
+      fetch("chonky_anim_pack.bin?v=1"),
+      Promise.resolve(null).catch(() => null),
+      Promise.resolve(null).catch(() => null),
+      fetch("chonky_wardrobe_meta.json?v=1").catch(() => null),
+      fetch("chonky_wardrobe_pack.bin?v=1").catch(() => null),
+    ]);
+    if (!metaRes.ok || !binRes.ok) throw new Error("Failed to load Chonky animation pack");
+    meta = await metaRes.json();
+    raw = await inflateRaw(new Uint8Array(await binRes.arrayBuffer()));
+
+    if (pMetaRes && pMetaRes.ok && pBinRes && pBinRes.ok) {
+      propsMeta = await pMetaRes.json();
+      const praw = await inflateRaw(new Uint8Array(await pBinRes.arrayBuffer()));
+      const pdv = new DataView(praw.buffer, praw.byteOffset, praw.byteLength);
+      const pinvS = 1.0 / (propsMeta.scale || 2000.0);
+      let poff = 0;
+      const nPMeshes = pdv.getUint16(poff, true); poff += 2;
+      const nPDeforms = pdv.getUint16(poff, true); poff += 2;
+
+      function readPI16Planar(nv) {
+        const cnt = nv * 3, lo = poff, hi = poff + cnt;
+        const inter = new Float32Array(cnt);
+        for (let i = 0; i < nv; i++) {
+          let x = praw[lo + i] | (praw[hi + i] << 8); if (x & 0x8000) x -= 0x10000;
+          let y = praw[lo + nv + i] | (praw[hi + nv + i] << 8); if (y & 0x8000) y -= 0x10000;
+          let z = praw[lo + 2*nv + i] | (praw[hi + 2*nv + i] << 8); if (z & 0x8000) z -= 0x10000;
+          inter[i*3] = x * pinvS; inter[i*3+1] = y * pinvS; inter[i*3+2] = z * pinvS;
+        }
+        poff += cnt * 2;
+        return inter;
+      }
+      function readPU16Shuf(cnt) {
+        const out = new Uint16Array(cnt), lo = poff, hi = poff + cnt;
+        for (let i = 0; i < cnt; i++) out[i] = praw[lo + i] | (praw[hi + i] << 8);
+        poff += cnt * 2;
+        return out;
+      }
+
+      for (let m = 0; m < nPMeshes; m++) {
+        const nv = pdv.getUint16(poff, true); poff += 2;
+        const ni = pdv.getUint32(poff, true); poff += 4;
+        const pos = readPI16Planar(nv);
+        const col = new Uint8Array(praw.subarray(poff, poff + nv * 4)); poff += nv * 4;
+        const idx = readPU16Shuf(ni);
+        const nrm = new Float32Array(nv * 3);
+        const pm = propsMeta.meshes[m];
+        propsMeshes.push({ meta: pm, pos, nrm, col, idx, curPos: new Float32Array(pos), curNrm: new Float32Array(nv * 3) });
+      }
+      for (let d = 0; d < nPDeforms; d++) {
+        const nv = pdv.getUint16(poff, true); poff += 2;
+        propsDeforms.push(readPI16Planar(nv));
+      }
+    }
+
+    if (wMetaRes && wMetaRes.ok && wBinRes && wBinRes.ok) {
+      wardrobeMeta = await wMetaRes.json();
+      const wraw = await inflateRaw(new Uint8Array(await wBinRes.arrayBuffer()));
+      const winvS = 1.0 / (wardrobeMeta.scale || 3000.0);
+      hideHatFaceSet = new Set(wardrobeMeta.hideHatFaceClips || []);
+
+      function readWI16PlanarAt(off0, nv) {
+        const cnt = nv * 3, lo = off0, hi = off0 + cnt;
+        const inter = new Float32Array(cnt);
+        for (let i = 0; i < nv; i++) {
+          let x = wraw[lo + i] | (wraw[hi + i] << 8); if (x & 0x8000) x -= 0x10000;
+          let y = wraw[lo + nv + i] | (wraw[hi + nv + i] << 8); if (y & 0x8000) y -= 0x10000;
+          let z = wraw[lo + 2*nv + i] | (wraw[hi + 2*nv + i] << 8); if (z & 0x8000) z -= 0x10000;
+          inter[i*3] = x * winvS; inter[i*3+1] = y * winvS; inter[i*3+2] = z * winvS;
+        }
+        return inter;
+      }
+      function readWU16ShufAt(off0, cnt) {
+        const out = new Uint16Array(cnt), lo = off0, hi = off0 + cnt;
+        for (let i = 0; i < cnt; i++) out[i] = wraw[lo + i] | (wraw[hi + i] << 8);
+        return out;
+      }
+
+      for (const s of (wardrobeMeta.slots || [])) wardrobeBySlot.set(s.id, []);
+      for (const item of (wardrobeMeta.items || [])) {
+        const parts = item.parts.map(pm => {
+          const nv = pm.nVerts, ni = pm.nTris * 3;
+          const pos = readWI16PlanarAt(pm.posOff, nv);
+          const col = new Uint8Array(wraw.subarray(pm.colOff, pm.colOff + nv * 4));
+          const idx = readWU16ShufAt(pm.idxOff, ni);
+          const part = {
+            meta: pm, anchor: pm.anchor, pos, col, idx,
+            curPos: new Float32Array(pos), curNrm: new Float32Array(nv * 3),
+          };
+          if (item.mode === "skin" && pm.skinIdx4Off !== undefined) {
+            part.skinIdx4 = readWU16ShufAt(pm.skinIdx4Off, nv * 4);
+            part.skinW4   = new Uint8Array(wraw.subarray(pm.skinW4Off, pm.skinW4Off + nv * 4));
+            part.skinIt   = readWU16ShufAt(pm.skinItOff, nv);
+            part.skinLoc  = readWI16PlanarAt(pm.skinLocOff, nv);
+          }
+          return part;
+        });
+        const entry = { ...item, parts };
+        wardrobeItems.set(item.id, entry);
+        if (wardrobeBySlot.has(item.slot)) wardrobeBySlot.get(item.slot).push(entry);
+      }
+    }
+  } catch (err) {
+    statusEl.textContent = "Load error: " + err.message;
+    return;
+  }
+
+  const SCALE = 3000.0;
+  const invS = 1.0 / SCALE;
+  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  let off = 0;
+  const nBVerts = dv.getUint16(off, true); off += 2;
+  const nBTris  = dv.getUint16(off, true); off += 2;
+  const nEVerts = dv.getUint16(off, true); off += 2;
+  const nETris  = dv.getUint16(off, true); off += 2;
+  const nPoses  = dv.getUint16(off, true); off += 2;
+
+  const resetFlags = raw.subarray(off, off + nPoses);
+  off += nPoses;
+
+  function readU16Shuf(count) {
+    const out = new Uint16Array(count);
+    const lo = off, hi = off + count;
+    for (let i = 0; i < count; i++) out[i] = raw[lo + i] | (raw[hi + i] << 8);
+    off += count * 2;
+    return out;
+  }
+  function readI16Planar(nVerts) {
+    const count = nVerts * 3;
+    const lo = off, hi = off + count;
+    const out = new Int16Array(count);
+    for (let i = 0; i < count; i++) {
+      let v = raw[lo + i] | (raw[hi + i] << 8);
+      if (v & 0x8000) v -= 0x10000;
+      out[i] = v;
+    }
+    off += count * 2;
+    const inter = new Float32Array(count);
+    for (let i = 0; i < nVerts; i++) {
+      inter[i * 3]     = out[i] * invS;
+      inter[i * 3 + 1] = out[nVerts + i] * invS;
+      inter[i * 3 + 2] = out[2 * nVerts + i] * invS;
+    }
+    return inter;
+  }
+
+  const bodyIdx = readU16Shuf(nBTris * 3);
+  const eyeIdx  = readU16Shuf(nETris * 3);
+
+  const bodyPoses = [], eyePoses = [];
+  const b0 = readI16Planar(nBVerts);
+  const e0 = readI16Planar(nEVerts);
+  bodyPoses.push(b0); eyePoses.push(e0);
+
+  for (let p = 1; p < nPoses; p++) {
+    const db = readI16Planar(nBVerts);
+    const de = readI16Planar(nEVerts);
+    const refB = resetFlags[p] ? b0 : bodyPoses[p - 1];
+    const refE = resetFlags[p] ? e0 : eyePoses[p - 1];
+    const bp = new Float32Array(nBVerts * 3);
+    const ep = new Float32Array(nEVerts * 3);
+    for (let i = 0; i < bp.length; i++) bp[i] = refB[i] + db[i];
+    for (let i = 0; i < ep.length; i++) ep[i] = refE[i] + de[i];
+    bodyPoses.push(bp); eyePoses.push(ep);
+  }
+
+  const nBones = dv.getUint16(off, true); off += 2;
+  const bonePoses = [];
+  for (let p = 0; p < nPoses; p++) {
+    const segs = [];
+    for (let b = 0; b < nBones; b++) {
+      const hx = dv.getInt16(off, true) * invS; off += 2;
+      const hy = dv.getInt16(off, true) * invS; off += 2;
+      const hz = dv.getInt16(off, true) * invS; off += 2;
+      const tx = dv.getInt16(off, true) * invS; off += 2;
+      const ty = dv.getInt16(off, true) * invS; off += 2;
+      const tz = dv.getInt16(off, true) * invS; off += 2;
+      const ctag = dv.getUint8(off); off += 1;
+      segs.push([hx, hy, hz, tx, ty, tz, ctag]);
+    }
+    bonePoses.push(segs);
+  }
+
+  // Cleanly grouped clip buttons with uniform labels (no mixed emojis)
+  const CLEAN_LABELS = {
+    idle_breathe: "Idle Breathe",
+    wave_hello: "Wave Hello",
+    walk: "Walk Cycle",
+    run: "Run Cycle",
+    poke_squish: "Poke Squish",
+    pet_happy: "Pet Happy",
+    drag_dangle: "Drag Dangle",
+    look_around: "Look Around",
+    think_idle: "Think Idle",
+    sleep_down: "Sleep Down",
+    sleep_loop: "Sleep Loop",
+    wake_stretch: "Wake Stretch",
+    jump_up: "Jump Up",
+    fall_loop: "Fall Loop",
+    land_squish: "Land",
+    sit_down: "Sit Down",
+    sit_idle: "Sit Idle",
+    stand_up: "Stand Up",
+    tpose: "T-Pose",
+  };
+  const CORE_IDS = ["idle_breathe", "wave_hello", "walk", "run"];
+  const INTERACT_IDS = ["poke_squish", "pet_happy", "drag_dangle", "look_around", "think_idle", "sleep_down", "sleep_loop", "wake_stretch"];
+  const STATE_IDS = ["jump_up", "fall_loop", "land_squish", "sit_down", "sit_idle", "stand_up", "tpose"];
+
+  function addClipBtn(parent, cid) {
+    if (!meta.clips[cid]) return;
+    const btn = document.createElement("button");
+    btn.dataset.clipId = cid;
+    btn.className = "ui-btn clip-btn !py-1.5 !px-2 text-[11.5px]";
+    btn.textContent = CLEAN_LABELS[cid] || meta.clips[cid].label;
+    btn.addEventListener("click", () => selectClip(cid, true));
+    parent.appendChild(btn);
+  }
+  CORE_IDS.forEach(id => addClipBtn(grpCore, id));
+  INTERACT_IDS.forEach(id => addClipBtn(grpInteract, id));
+  STATE_IDS.forEach(id => addClipBtn(grpStates, id));
+
+  // Dynamically render Argos phase groups in 3D Studio!
+  const argosGroups3D = document.getElementById("argosPhaseGroups3D");
+  const totalAnimCount = Math.max(0, Object.keys(meta.clips).length - 1);
+  const animCountEl = document.getElementById("animCountLabel");
+  const headerSubEl = document.getElementById("headerSubtitle");
+  if (animCountEl) animCountEl.textContent = `Animations (${totalAnimCount})`;
+  if (headerSubEl) headerSubEl.textContent = `35-Bone Rig · ${totalAnimCount} Animations · ${wardrobeItems.size} Wardrobe Items · 48 Colourways`;
+  if (argosGroups3D && meta.groups) {
+    for (const [phaseTitle, ids] of Object.entries(meta.groups)) {
+      const wrap = document.createElement("div");
+      wrap.className = "space-y-1.5";
+      const lbl = document.createElement("div");
+      lbl.className = "text-[11px] text-indigo-300/90 font-medium";
+      lbl.textContent = `${phaseTitle} (${ids.length})`;
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-2 gap-1.5";
+      ids.forEach(id => addClipBtn(grid, id));
+      wrap.appendChild(lbl);
+      wrap.appendChild(grid);
+      argosGroups3D.appendChild(wrap);
+    }
+  }
+  // ==================== 3D WARDROBE CONTROLLER & VERTEX-PINNING ENGINE ====================
+  const WARDROBE_STORAGE_KEY = "chonky_wardrobe_v1";
+  let activeSubTab = "clips";
+  let activeWardrobeSlot = "hat";
+
+  const subTabClips = document.getElementById("subTabClips");
+  const subTabWardrobe = document.getElementById("subTabWardrobe");
+  const subTabStyle = document.getElementById("subTabStyle");
+  const panelClips3D = document.getElementById("panelClips3D");
+  const panelWardrobe3D = document.getElementById("panelWardrobe3D");
+  const panelStyle3D = document.getElementById("panelStyle3D");
+  const wardrobeCountBadge = document.getElementById("wardrobeCountBadge");
+  const wardrobeSubtitle = document.getElementById("wardrobeSubtitle");
+  const wardrobeConflictNote = document.getElementById("wardrobeConflictNote");
+  const wardrobeEquippedChips = document.getElementById("wardrobeEquippedChips");
+  const wardrobeSlotTabs = document.getElementById("wardrobeSlotTabs");
+  const wardrobeActiveSlotTitle = document.getElementById("wardrobeActiveSlotTitle");
+  const wardrobeItemGrid = document.getElementById("wardrobeItemGrid");
+  const btnWardrobeSurprise = document.getElementById("btnWardrobeSurprise");
+  const btnWardrobeClear = document.getElementById("btnWardrobeClear");
+  const btnWardrobeShare = document.getElementById("btnWardrobeShare");
+
+  function switchSubTab(st) {
+    activeSubTab = st;
+    subTabClips.classList.toggle("active", st === "clips");
+    subTabWardrobe.classList.toggle("active", st === "wardrobe");
+    subTabStyle.classList.toggle("active", st === "style");
+    panelClips3D.classList.toggle("hidden", st !== "clips");
+    panelWardrobe3D.classList.toggle("hidden", st !== "wardrobe");
+    panelStyle3D.classList.toggle("hidden", st !== "style");
+  }
+  subTabClips.addEventListener("click", () => switchSubTab("clips"));
+  subTabWardrobe.addEventListener("click", () => switchSubTab("wardrobe"));
+  subTabStyle.addEventListener("click", () => switchSubTab("style"));
+
+  function saveWardrobeState() {
+    const ids = Object.values(equippedSlots).filter(Boolean);
+    try { localStorage.setItem(WARDROBE_STORAGE_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+
+  const OPEN_CROWN_HATS = new Set([
+    "hat_halo", "hat_sprout", "hat_crown", "hat_flower_crown", "hat_bunny", "hat_cat", "hat_headphones",
+  ]);
+  const HEAD_TOP_PINS = new Set(["pin_hair_bow", "pin_star_clip", "pin_ear_flower"]);
+  function isPinTuckedByHat(hatId, pinId) {
+    if (!hatId || !pinId) return false;
+    if (hatId === "hat_headphones") return pinId === "pin_ear_flower";
+    if (!OPEN_CROWN_HATS.has(hatId) && HEAD_TOP_PINS.has(pinId)) return true;
+    return false;
+  }
+
+  function updateWardrobeConflictBanner() {
+    if (!wardrobeConflictNote) return;
+    const isHiddenClip = showProps && hideHatFaceSet.has(activeClipId);
+    const hasClipConflict = isHiddenClip && (Boolean(equippedSlots.hat) || Boolean(equippedSlots.face));
+    const pinTucked = isPinTuckedByHat(equippedSlots.hat, equippedSlots.pin);
+    if (hasClipConflict) {
+      wardrobeConflictNote.textContent = "Hat & face items auto-hide on clips with built-in headgear props.";
+      wardrobeConflictNote.classList.remove("hidden");
+    } else if (pinTucked) {
+      wardrobeConflictNote.textContent = "Head pin is neatly tucked under the equipped hat (remove hat to show).";
+      wardrobeConflictNote.classList.remove("hidden");
+    } else {
+      wardrobeConflictNote.classList.add("hidden");
+    }
+  }
+
+  function renderWardrobeUI() {
+    if (!wardrobeMeta) return;
+    const slots = wardrobeMeta.slots || [];
+    const activeIds = Object.values(equippedSlots).filter(Boolean);
+    wardrobeCountBadge.textContent = activeIds.length > 0 ? `(${activeIds.length})` : "";
+    if (wardrobeSubtitle) {
+      wardrobeSubtitle.textContent = `${wardrobeItems.size} items · ${activeIds.length} equipped`;
+    }
+    updateWardrobeConflictBanner();
+
+    // Equipped summary chips (click to remove)
+    wardrobeEquippedChips.innerHTML = "";
+    for (const s of slots) {
+      const iid = equippedSlots[s.id];
+      if (!iid) continue;
+      const item = wardrobeItems.get(iid);
+      if (!item) continue;
+      const chip = document.createElement("button");
+      chip.className = "wardrobe-chip";
+      chip.title = `Remove ${item.name}`;
+      chip.innerHTML = `<span class="wardrobe-dot" style="background:${item.swatch};width:8px;height:8px"></span><span>${item.name}</span><span class="opacity-70">×</span>`;
+      chip.addEventListener("click", () => {
+        delete equippedSlots[s.id];
+        saveWardrobeState();
+        renderWardrobeUI();
+      });
+      wardrobeEquippedChips.appendChild(chip);
+    }
+
+    // Slot tabs
+    wardrobeSlotTabs.innerHTML = "";
+    for (const s of slots) {
+      const btn = document.createElement("button");
+      btn.className = "wardrobe-slot-btn" + (activeWardrobeSlot === s.id ? " active" : "");
+      const hasItem = Boolean(equippedSlots[s.id]);
+      btn.innerHTML = `<span>${s.label.split(" ")[0]}</span>` + (hasItem ? `<span class="wardrobe-slot-dot"></span>` : "");
+      btn.title = `${s.label} (${(wardrobeBySlot.get(s.id) || []).length})`;
+      btn.addEventListener("click", () => {
+        activeWardrobeSlot = s.id;
+        renderWardrobeUI();
+      });
+      wardrobeSlotTabs.appendChild(btn);
+    }
+
+    // Active slot items grid
+    const slotInfo = slots.find(s => s.id === activeWardrobeSlot) || slots[0];
+    const list = wardrobeBySlot.get(activeWardrobeSlot) || [];
+    wardrobeActiveSlotTitle.textContent = `${slotInfo ? slotInfo.label : activeWardrobeSlot} (${list.length})`;
+    wardrobeItemGrid.innerHTML = "";
+
+    const noneBtn = document.createElement("button");
+    noneBtn.className = "wardrobe-item-btn" + (!equippedSlots[activeWardrobeSlot] ? " active" : "");
+    noneBtn.innerHTML = `<span class="wardrobe-dot" style="background:transparent;border-style:dashed"></span><span class="truncate">None</span>`;
+    noneBtn.addEventListener("click", () => {
+      delete equippedSlots[activeWardrobeSlot];
+      saveWardrobeState();
+      renderWardrobeUI();
+    });
+    wardrobeItemGrid.appendChild(noneBtn);
+
+    for (const item of list) {
+      const btn = document.createElement("button");
+      const isEq = equippedSlots[activeWardrobeSlot] === item.id;
+      btn.className = "wardrobe-item-btn" + (isEq ? " active" : "");
+      btn.innerHTML = `<span class="wardrobe-dot" style="background:${item.swatch}"></span><span class="truncate">${item.name}</span>`;
+      btn.addEventListener("click", () => {
+        if (equippedSlots[activeWardrobeSlot] === item.id) delete equippedSlots[activeWardrobeSlot];
+        else equippedSlots[activeWardrobeSlot] = item.id;
+        saveWardrobeState();
+        renderWardrobeUI();
+      });
+      wardrobeItemGrid.appendChild(btn);
+    }
+  }
+
+  function applyWardrobeList(ids, persist = true) {
+    for (const k of Object.keys(equippedSlots)) delete equippedSlots[k];
+    for (const rawId of ids) {
+      const id = String(rawId || "").trim();
+      const item = wardrobeItems.get(id);
+      if (item) equippedSlots[item.slot] = item.id;
+    }
+    if (persist) saveWardrobeState();
+    renderWardrobeUI();
+  }
+
+  btnWardrobeClear.addEventListener("click", () => applyWardrobeList([], true));
+  btnWardrobeSurprise.addEventListener("click", () => {
+    if (!wardrobeMeta) return;
+    const pick = (slotId, prob = 1.0) => {
+      if (Math.random() > prob) return null;
+      const arr = wardrobeBySlot.get(slotId) || [];
+      return arr.length ? arr[Math.floor(Math.random() * arr.length)].id : null;
+    };
+    const hatPick = pick("hat", 0.85);
+    let pinPick = pick("pin", 0.45);
+    if (isPinTuckedByHat(hatPick, pinPick)) pinPick = (Math.random() < 0.5 ? "pin_badge" : "pin_tail_bow");
+    const next = [
+      pick("outfit", 0.90),
+      pick("socks", 0.75),
+      pick("shoes", 0.85),
+      hatPick,
+      pick("face", 0.65),
+      pick("neck", 0.55),
+      pinPick,
+      pick("back", 0.55),
+      pick("buddy", 0.65),
+    ].filter(Boolean);
+    applyWardrobeList(next, true);
+  });
+  btnWardrobeShare.addEventListener("click", () => {
+    const ids = Object.values(equippedSlots).filter(Boolean);
+    const url = new URL(window.location.href);
+    if (ids.length) url.searchParams.set("wear", ids.join(","));
+    else url.searchParams.delete("wear");
+    url.searchParams.set("clip", activeClipId);
+    if (navigator.clipboard) navigator.clipboard.writeText(url.toString()).catch(() => {});
+    btnWardrobeShare.textContent = "Copied!";
+    setTimeout(() => { btnWardrobeShare.textContent = "Copy ?wear URL"; }, 1200);
+  });
+
+  // Restore outfit from ?wear=id,id URL param (priority) or localStorage (invoked after 3D engine vars init!)
+  function restoreInitialWardrobe() {
+    if (!wardrobeMeta) return;
+    const qp = new URLSearchParams(window.location.search);
+    const wearParam = qp.get("wear");
+    if (wearParam !== null) {
+      const ids = wearParam.split(",").map(s => s.trim()).filter(Boolean);
+      applyWardrobeList(ids, true);
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem(WARDROBE_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved) && saved.length) applyWardrobeList(saved, false);
+        else renderWardrobeUI();
+      } catch (e) { renderWardrobeUI(); }
+    }
+    if (qp.get("panel") === "wardrobe") switchSubTab("wardrobe");
+  }
+
+  window._setWardrobe = (ids) => applyWardrobeList(Array.isArray(ids) ? ids : String(ids).split(","), false);
+  window._setCamera = (y, p, d) => {
+    if (y !== undefined && !isNaN(y)) yaw = Number(y);
+    if (p !== undefined && !isNaN(p)) pitch = Number(p);
+    if (d !== undefined && !isNaN(d)) dist = Number(d);
+    velYaw = 0; velPitch = 0;
+  };
+  window._switchSubTab = switchSubTab;
+
+  // Vertex-cluster local frame evaluator (rebuilds position, rotation & squash scale every frame!)
+  function clusterMean(idxs, out) {
+    let x = 0, y = 0, z = 0;
+    const n = idxs.length;
+    for (let i = 0; i < n; i++) {
+      const k = idxs[i] * 3;
+      x += curBodyPos[k]; y += curBodyPos[k + 1]; z += curBodyPos[k + 2];
+    }
+    const inv = 1.0 / Math.max(1, n);
+    out[0] = x * inv; out[1] = y * inv; out[2] = z * inv;
+  }
+
+  const _mOrg = new Float32Array(3), _mPx = new Float32Array(3), _mNx = new Float32Array(3);
+  const _mFy = new Float32Array(3), _mBy = new Float32Array(3), _mPz = new Float32Array(3), _mNz = new Float32Array(3);
+
+  function evalAnchorFrame(anc) {
+    clusterMean(anc.org, _mOrg);
+    clusterMean(anc.px, _mPx); clusterMean(anc.nx, _mNx);
+    clusterMean(anc.fy, _mFy); clusterMean(anc.by, _mBy);
+    clusterMean(anc.pz, _mPz); clusterMean(anc.nz, _mNz);
+
+    const vx0 = _mPx[0] - _mNx[0], vx1 = _mPx[1] - _mNx[1], vx2 = _mPx[2] - _mNx[2];
+    const vy0 = _mBy[0] - _mFy[0], vy1 = _mBy[1] - _mFy[1], vy2 = _mBy[2] - _mFy[2];
+    const vz0 = _mPz[0] - _mNz[0], vz1 = _mPz[1] - _mNz[1], vz2 = _mPz[2] - _mNz[2];
+
+    const lx = Math.hypot(vx0, vx1, vx2) || 1e-5;
+    const ly = Math.hypot(vy0, vy1, vy2) || 1e-5;
+    const lz = Math.hypot(vz0, vz1, vz2) || 1e-5;
+
+    const rl = anc.restLen, sq = anc.squash;
+    const clampS = v => Math.max(0.18, Math.min(1.45, v));
+    // Track uniform scale down faithfully when Chonky shrinks inside the moving box (box_arrive)!
+    const rx = lx / (rl[0] || 1e-5), ry = ly / (rl[1] || 1e-5), rz = lz / (rl[2] || 1e-5);
+    const minR = Math.min(rx, ry, rz);
+    const sqEff = minR < 0.72 ? Math.max(sq, 0.96) : sq;
+    const sx = 1.0 + sqEff * (clampS(rx) - 1.0);
+    const sy = 1.0 + sqEff * (clampS(ry) - 1.0);
+    const sz = 1.0 + sqEff * (clampS(rz) - 1.0);
+
+    // Exact same Gram-Schmidt orthonormalization as wardrobe_common.py!
+    let ex0 = vx0 / lx, ex1 = vx1 / lx, ex2 = vx2 / lx;
+    const dotZX = vz0 * ex0 + vz1 * ex1 + vz2 * ex2;
+    let ez0 = vz0 - dotZX * ex0, ez1 = vz1 - dotZX * ex1, ez2 = vz2 - dotZX * ex2;
+    const ezl = Math.hypot(ez0, ez1, ez2) || 1e-5;
+    ez0 /= ezl; ez1 /= ezl; ez2 /= ezl;
+
+    let ey0 = ez1 * ex2 - ez2 * ex1;
+    let ey1 = ez2 * ex0 - ez0 * ex2;
+    let ey2 = ez0 * ex1 - ez1 * ex0;
+    const eyl = Math.hypot(ey0, ey1, ey2) || 1e-5;
+    ey0 /= eyl; ey1 /= eyl; ey2 /= eyl;
+
+    if (ey0 * vy0 + ey1 * vy1 + ey2 * vy2 < 0) {
+      ey0 = -ey0; ey1 = -ey1; ey2 = -ey2;
+      ex0 = ey1 * ez2 - ey2 * ez1;
+      ex1 = ey2 * ez0 - ey0 * ez2;
+      ex2 = ey0 * ez1 - ey1 * ez0;
+    }
+
+    return {
+      ox: _mOrg[0], oy: _mOrg[1], oz: _mOrg[2],
+      ex0, ex1, ex2, ey0, ey1, ey2, ez0, ez1, ez2,
+      sx, sy, sz,
+    };
+  }
+
+  function evalActiveWardrobe(nowMs) {
+    if (!wardrobeMeta || activeClipId === "empty") return [];
+    const hideHF = showProps && hideHatFaceSet.has(activeClipId);
+    const hideClosedBox = showProps && activeClipId === "box_arrive" && curNormT < 0.56;
+    const hideUnderBlanket = showProps && (
+      (activeClipId === "evening_wrap" && curNormT > 0.66) ||
+      activeClipId === "sleep_loop" ||
+      (activeClipId === "sleep_down" && curNormT > 0.70) ||
+      (activeClipId === "wake_stretch" && curNormT < 0.20) ||
+      (activeClipId === "morning_hello" && curNormT < 0.25) ||
+      activeClipId === "den_sleep" ||
+      activeClipId === "home_nap" ||
+      (activeClipId === "den_bedtime" && curNormT > 0.72) ||
+      (activeClipId === "den_wake" && curNormT < 0.24)
+    );
+    const anchorCache = {};
+    const out = [];
+    const tSec = (nowMs || 0) * 0.001;
+
+    for (const [slotId, itemId] of Object.entries(equippedSlots)) {
+      if (!itemId) continue;
+      if (hideHF && (slotId === "hat" || slotId === "face")) continue;
+      if (slotId === "pin" && isPinTuckedByHat(equippedSlots.hat, itemId)) continue;
+      if (hideClosedBox && (slotId === "hat" || slotId === "buddy" || slotId === "pin" || slotId === "back")) continue;
+      if (hideUnderBlanket && (slotId === "outfit" || slotId === "socks" || slotId === "shoes" || slotId === "back" || slotId === "neck")) continue;
+      const item = wardrobeItems.get(itemId);
+      if (!item) continue;
+
+      const bobZ = item.bob ? Math.sin(tSec * 3.1) * 0.055 : 0.0;
+
+      for (const part of item.parts) {
+        const nv = part.meta.nVerts;
+        const dst = part.curPos;
+
+        if (item.mode === "skin" && part.skinIdx4) {
+          const idx4 = part.skinIdx4, w4 = part.skinW4, itArr = part.skinIt, loc = part.skinLoc;
+          const inv255 = 1.0 / 255.0;
+          for (let i = 0; i < nv; i++) {
+            const j4 = i * 4;
+            const i0 = idx4[j4] * 3, i1 = idx4[j4 + 1] * 3, i2 = idx4[j4 + 2] * 3, i3 = idx4[j4 + 3] * 3;
+            const w0 = w4[j4] * inv255, w1 = w4[j4 + 1] * inv255, w2 = w4[j4 + 2] * inv255, w3 = w4[j4 + 3] * inv255;
+
+            const px = curBodyPos[i0]*w0 + curBodyPos[i1]*w1 + curBodyPos[i2]*w2 + curBodyPos[i3]*w3;
+            const py = curBodyPos[i0+1]*w0 + curBodyPos[i1+1]*w1 + curBodyPos[i2+1]*w2 + curBodyPos[i3+1]*w3;
+            const pz = curBodyPos[i0+2]*w0 + curBodyPos[i1+2]*w1 + curBodyPos[i2+2]*w2 + curBodyPos[i3+2]*w3;
+
+            let nx = curBodyNrm[i0]*w0 + curBodyNrm[i1]*w1 + curBodyNrm[i2]*w2 + curBodyNrm[i3]*w3;
+            let ny = curBodyNrm[i0+1]*w0 + curBodyNrm[i1+1]*w1 + curBodyNrm[i2+1]*w2 + curBodyNrm[i3+1]*w3;
+            let nz = curBodyNrm[i0+2]*w0 + curBodyNrm[i1+2]*w1 + curBodyNrm[i2+2]*w2 + curBodyNrm[i3+2]*w3;
+            const nl = Math.hypot(nx, ny, nz) || 1.0;
+            nx /= nl; ny /= nl; nz /= nl;
+
+            const it3 = itArr[i] * 3;
+            const dvx = curBodyPos[it3] - px, dvy = curBodyPos[it3 + 1] - py, dvz = curBodyPos[it3 + 2] - pz;
+            const dotDN = dvx * nx + dvy * ny + dvz * nz;
+            let tx = dvx - dotDN * nx, ty = dvy - dotDN * ny, tz = dvz - dotDN * nz;
+            const tl = Math.hypot(tx, ty, tz) || 1e-5;
+            tx /= tl; ty /= tl; tz /= tl;
+
+            const bx = ny * tz - nz * ty;
+            const by = nz * tx - nx * tz;
+            const bz = nx * ty - ny * tx;
+
+            const k3 = i * 3;
+            const lx = loc[k3], ly = loc[k3 + 1], lz = loc[k3 + 2];
+            dst[k3]     = px + lx * tx + ly * bx + lz * nx;
+            dst[k3 + 1] = py + lx * ty + ly * by + lz * ny;
+            dst[k3 + 2] = pz + lx * tz + ly * bz + lz * nz;
+          }
+        } else {
+          const ancName = part.anchor || "head";
+          const ancSpec = wardrobeMeta.anchors[ancName];
+          if (!ancSpec) continue;
+          let fr = anchorCache[ancName];
+          if (!fr) { fr = evalAnchorFrame(ancSpec); anchorCache[ancName] = fr; }
+
+          const ro = ancSpec.restOrg, rb = ancSpec.restBasis;
+          const r0 = rb[0], r1 = rb[1], r2 = rb[2];
+          const src = part.pos;
+          for (let i = 0; i < nv; i++) {
+            const k3 = i * 3;
+            const dx = src[k3] - ro[0], dy = src[k3 + 1] - ro[1], dz = src[k3 + 2] - ro[2];
+            const lx = (dx * r0[0] + dy * r0[1] + dz * r0[2]) * fr.sx;
+            const ly = (dx * r1[0] + dy * r1[1] + dz * r1[2]) * fr.sy;
+            const lz = (dx * r2[0] + dy * r2[1] + dz * r2[2]) * fr.sz + bobZ;
+            dst[k3]     = fr.ox + lx * fr.ex0 + ly * fr.ey0 + lz * fr.ez0;
+            dst[k3 + 1] = fr.oy + lx * fr.ex1 + ly * fr.ey1 + lz * fr.ez1;
+            dst[k3 + 2] = fr.oz + lx * fr.ex2 + ly * fr.ey2 + lz * fr.ez2;
+          }
+        }
+
+        computeNormals(dst, part.idx, part.curNrm);
+        out.push({ pm: part, tint: null, alpha: (part.meta.alpha !== undefined ? part.meta.alpha : 1.0) });
+      }
+    }
+    return out;
+  }
+
+  window._select3DClip = (cid, normT = null) => {
+    if (!meta.clips[cid]) return;
+    selectClip(cid, true);
+    if (normT !== null && !isNaN(normT)) {
+      animPlaying = false;
+      btnPlayPause.textContent = "▶";
+      sampleActiveClip(normT);
+    }
+  };
+
+  function sstep(e0, e1, x) { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  function mix3(a, b, t) { return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+  function radMix(base, p, c, r, col, str, fall) {
+    const dx=(p[0]-c[0])/r[0], dy=(p[1]-c[1])/r[1], dz=(p[2]-c[2])/r[2];
+    const d = Math.hypot(dx, dy, dz);
+    const m = Math.pow(Math.max(0, 1 - d), fall) * str;
+    return mix3(base, col, Math.min(1, m));
+  }
+  function evalChonkyCol(rx, ry, rz) {
+    const p = [rx * 0.5, ry * 0.5, rz * 0.5];
+    const z = Math.max(0, Math.min(1, p[2]));
+    let c = [0.04, 0.42, 1.00];
+    c = mix3(c, [0.02, 0.31, 0.98], sstep(0.00, 0.16, z));
+    c = mix3(c, [0.22, 0.27, 0.92], sstep(0.16, 0.30, z));
+    c = mix3(c, [0.47, 0.27, 0.90], sstep(0.30, 0.42, z));
+    c = mix3(c, [0.95, 0.31, 0.69], sstep(0.42, 0.55, z));
+    c = mix3(c, [1.00, 0.50, 0.47], sstep(0.55, 0.69, z));
+    c = mix3(c, [1.00, 0.67, 0.33], sstep(0.69, 0.82, z));
+    c = mix3(c, [1.00, 0.79, 0.27], sstep(0.82, 0.95, z));
+    c = radMix(c, p, [-0.44, 0.00, 0.48], [0.27, 0.30, 0.22], [0.17, 0.71, 1.00], 0.95, 1.5);
+    c = radMix(c, p, [ 0.44, 0.00, 0.48], [0.27, 0.30, 0.22], [0.72, 0.30, 0.95], 0.92, 1.5);
+    c = radMix(c, p, [-0.23,-0.06, 0.72], [0.21, 0.28, 0.20], [1.00, 0.84, 0.66], 0.52, 1.8);
+    c = radMix(c, p, [ 0.20, 0.04, 0.59], [0.26, 0.34, 0.22], [0.98, 0.26, 0.62], 0.72, 1.7);
+    return c;
+  }
+  const triBaseCol = new Float32Array(nBTris * 3);
+  for (let t = 0; t < nBTris; t++) {
+    const a = bodyIdx[t*3]*3, b = bodyIdx[t*3+1]*3, c = bodyIdx[t*3+2]*3;
+    const col = evalChonkyCol((b0[a]+b0[b]+b0[c])/3, (b0[a+1]+b0[b+1]+b0[c+1])/3, (b0[a+2]+b0[b+2]+b0[c+2])/3);
+    triBaseCol[t*3]=col[0]; triBaseCol[t*3+1]=col[1]; triBaseCol[t*3+2]=col[2];
+  }
+
+  const wireSet = new Set(), wireArr = [];
+  for (let i = 0; i < bodyIdx.length; i += 3) {
+    const tri = [bodyIdx[i], bodyIdx[i + 1], bodyIdx[i + 2]];
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k], b = tri[(k + 1) % 3];
+      const key = a < b ? (a << 16) | b : (b << 16) | a;
+      if (!wireSet.has(key)) { wireSet.add(key); wireArr.push(a, b); }
+    }
+  }
+  const bodyWireIdx = new Uint16Array(wireArr);
+
+  const floorPts = [];
+  for (let i = 0; i < 64; i++) {
+    const a0 = (i / 64) * Math.PI * 2, a1 = ((i + 1) / 64) * Math.PI * 2;
+    floorPts.push(Math.cos(a0) * 0.72, Math.sin(a0) * 0.72, 0.0, Math.cos(a1) * 0.72, Math.sin(a1) * 0.72, 0.0);
+  }
+  const floorRingArr = new Float32Array(floorPts);
+
+  function computeNormals(pos, idx, outNrm) {
+    outNrm.fill(0);
+    for (let i = 0; i < idx.length; i += 3) {
+      const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+      const ax = pos[i1] - pos[i0], ay = pos[i1 + 1] - pos[i0 + 1], az = pos[i1 + 2] - pos[i0 + 2];
+      const bx = pos[i2] - pos[i0], by = pos[i2 + 1] - pos[i0 + 1], bz = pos[i2 + 2] - pos[i0 + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      outNrm[i0] += nx; outNrm[i0 + 1] += ny; outNrm[i0 + 2] += nz;
+      outNrm[i1] += nx; outNrm[i1 + 1] += ny; outNrm[i1 + 2] += nz;
+      outNrm[i2] += nx; outNrm[i2 + 1] += ny; outNrm[i2 + 2] += nz;
+    }
+    for (let i = 0; i < outNrm.length; i += 3) {
+      const l = Math.hypot(outNrm[i], outNrm[i + 1], outNrm[i + 2]) || 1.0;
+      outNrm[i] /= l; outNrm[i + 1] /= l; outNrm[i + 2] /= l;
+    }
+  }
+
+  const VS_BODY = `
+    attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aRest;
+    uniform mat4 uMVP; uniform mat4 uModel;
+    varying vec3 vNrm; varying vec3 vWorldPos; varying vec3 vRest;
+    void main() {
+      vec3 p = vec3(aPos.x, aPos.z - 1.0, -aPos.y);
+      vec3 n = vec3(aNrm.x, aNrm.z, -aNrm.y);
+      vec4 wp = uModel * vec4(p, 1.0);
+      vWorldPos = wp.xyz;
+      vNrm = normalize((uModel * vec4(n, 0.0)).xyz);
+      vRest = aRest * 0.5;
+      gl_Position = uMVP * vec4(p, 1.0);
+    }
+  `;
+
+  const FS_BODY = `
+    precision highp float;
+    varying vec3 vNrm; varying vec3 vWorldPos; varying vec3 vRest;
+    uniform vec3 uCamPos; uniform int uMode; uniform int uStyleType;
+    uniform vec3 uCol0; uniform vec3 uCol1; uniform vec3 uCol2; uniform vec3 uCol3;
+    uniform vec2 uGradDir;
+
+    vec3 radialMix(vec3 base, vec3 p, vec3 c, vec3 r, vec3 col, float strength, float falloff) {
+      float d = length((p - c) / r);
+      float m = pow(clamp(1.0 - d, 0.0, 1.0), falloff) * strength;
+      return mix(base, col, clamp(m, 0.0, 1.0));
+    }
+
+    vec3 chonkySignature(vec3 p) {
+      float z = clamp(p.z, 0.0, 1.0);
+      vec3 col = vec3(0.04, 0.42, 1.00);
+      col = mix(col, vec3(0.02, 0.31, 0.98), smoothstep(0.00, 0.16, z));
+      col = mix(col, vec3(0.22, 0.27, 0.92), smoothstep(0.16, 0.30, z));
+      col = mix(col, vec3(0.47, 0.27, 0.90), smoothstep(0.30, 0.42, z));
+      col = mix(col, vec3(0.95, 0.31, 0.69), smoothstep(0.42, 0.55, z));
+      col = mix(col, vec3(1.00, 0.50, 0.47), smoothstep(0.55, 0.69, z));
+      col = mix(col, vec3(1.00, 0.67, 0.33), smoothstep(0.69, 0.82, z));
+      col = mix(col, vec3(1.00, 0.79, 0.27), smoothstep(0.82, 0.95, z));
+      col = radialMix(col, p, vec3(-0.44,  0.00, 0.48), vec3(0.27, 0.30, 0.22), vec3(0.17, 0.71, 1.00), 0.95, 1.5);
+      col = radialMix(col, p, vec3( 0.44,  0.00, 0.48), vec3(0.27, 0.30, 0.22), vec3(0.72, 0.30, 0.95), 0.92, 1.5);
+      col = radialMix(col, p, vec3(-0.23, -0.06, 0.72), vec3(0.21, 0.28, 0.20), vec3(1.00, 0.84, 0.66), 0.52, 1.8);
+      col = radialMix(col, p, vec3( 0.20,  0.04, 0.59), vec3(0.26, 0.34, 0.22), vec3(0.98, 0.26, 0.62), 0.72, 1.7);
+      col = radialMix(col, p, vec3(-0.24,  0.00, 0.24), vec3(0.18, 0.28, 0.18), vec3(0.11, 0.46, 1.00), 0.42, 1.7);
+      col = radialMix(col, p, vec3( 0.00, -0.14, 0.04), vec3(0.36, 0.16, 0.10), vec3(0.08, 0.50, 1.00), 0.40, 1.6);
+      return col;
+    }
+
+    vec3 evalSkin(vec3 p) {
+      if (uStyleType == 0) return chonkySignature(p);
+      if (uStyleType == 3) return uCol0;
+      if (uStyleType == 2) {
+        vec3 ctr = vec3(0.0, -0.05, 0.52);
+        float r = clamp(length((p - ctr) / vec3(0.46, 0.46, 0.54)), 0.0, 1.0);
+        return mix(mix(uCol0, uCol1, smoothstep(0.05, 0.55, r)), uCol2, smoothstep(0.48, 0.96, r));
+      }
+      if (uStyleType == 4) {
+        float t = clamp(1.0 - p.z, 0.0, 1.0);
+        vec3 col = vec3(0.98, 0.32, 0.38);
+        col = mix(col, vec3(1.00, 0.66, 0.22), smoothstep(0.05, 0.24, t));
+        col = mix(col, vec3(0.98, 0.92, 0.30), smoothstep(0.22, 0.42, t));
+        col = mix(col, vec3(0.36, 0.88, 0.52), smoothstep(0.40, 0.60, t));
+        col = mix(col, vec3(0.26, 0.64, 0.98), smoothstep(0.58, 0.78, t));
+        col = mix(col, vec3(0.58, 0.36, 0.96), smoothstep(0.76, 0.95, t));
+        return col;
+      }
+      float t = clamp(0.5 + (0.5 - p.z) * uGradDir.y + p.x * uGradDir.x, 0.0, 1.0);
+      vec3 col = uCol0;
+      col = mix(col, uCol1, smoothstep(0.02, 0.36, t));
+      col = mix(col, uCol2, smoothstep(0.34, 0.68, t));
+      col = mix(col, uCol3, smoothstep(0.66, 0.98, t));
+      return col;
+    }
+
+    void main() {
+      vec3 N = normalize(vNrm);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L1 = normalize(vec3(-0.55, 0.85, 0.75));
+      vec3 L2 = normalize(vec3(0.75, 0.35, 0.55));
+      vec3 L3 = normalize(vec3(0.0, 0.60, -0.90));
+      float d1 = clamp((dot(N, L1) + 0.44) / 1.44, 0.0, 1.0);
+      float d2 = clamp((dot(N, L2) + 0.36) / 1.36, 0.0, 1.0);
+      float d3 = clamp((dot(N, L3) + 0.28) / 1.28, 0.0, 1.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+
+      if (uMode == 1) {
+        vec3 clay = vec3(0.84, 0.82, 0.88);
+        vec3 lit = clay * (0.28 + 0.58 * d1 + 0.20 * d2 + 0.22 * d3) + vec3(0.20, 0.18, 0.28) * fres;
+        gl_FragColor = vec4(lit, 1.0); return;
+      }
+      vec3 base = evalSkin(vRest);
+      if (uMode == 2) { gl_FragColor = vec4(base * (0.35 + 0.35 * d1), 1.0); return; }
+
+      float shade = 0.40 + 0.48 * d1 + 0.16 * d2 + 0.14 * d3;
+      vec3 lit = base * shade + base * (0.24 + 0.42 * fres);
+      vec3 H1 = normalize(L1 + V);
+      lit += vec3(1.0, 0.96, 1.0) * pow(max(dot(N, H1), 0.0), 22.0) * 0.06;
+      lit = lit / (0.85 + 0.22 * lit);
+      gl_FragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  const VS_SIMPLE = `
+    attribute vec3 aPos; uniform mat4 uMVP;
+    void main() { gl_Position = uMVP * vec4(vec3(aPos.x, aPos.z - 1.0, -aPos.y), 1.0); gl_PointSize = 5.5; }
+  `;
+  const FS_SIMPLE = `precision mediump float; uniform vec4 uColor; void main() { gl_FragColor = uColor; }`;
+
+  const VS_PROP = `
+    attribute vec3 aPos; attribute vec3 aNrm; attribute vec4 aCol;
+    uniform mat4 uMVP;
+    varying vec3 vNrm; varying vec3 vWorldPos; varying vec4 vCol;
+    void main() {
+      vec3 p = vec3(aPos.x, aPos.z - 1.0, -aPos.y);
+      vec3 n = vec3(aNrm.x, aNrm.z, -aNrm.y);
+      vWorldPos = p;
+      vNrm = normalize(n);
+      vCol = aCol;
+      gl_Position = uMVP * vec4(p, 1.0);
+    }
+  `;
+  const FS_PROP = `
+    precision highp float;
+    varying vec3 vNrm; varying vec3 vWorldPos; varying vec4 vCol;
+    uniform vec3 uCamPos; uniform int uMode;
+    uniform vec4 uTint; uniform float uAlpha; uniform float uMetallic;
+    void main() {
+      vec3 N = normalize(vNrm);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L1 = normalize(vec3(-0.55, 0.85, 0.75));
+      vec3 L2 = normalize(vec3(0.75, 0.35, 0.55));
+      float d1 = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
+      float d2 = clamp((dot(N, L2) + 0.38) / 1.38, 0.0, 1.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+      vec3 base = uTint.w >= 0.0 ? uTint.rgb : vCol.rgb;
+      float emit = uTint.w >= 0.0 ? uTint.w : (vCol.a * 2.0);
+      if (uMode == 1) base = vec3(0.84, 0.82, 0.88);
+      vec3 H1 = normalize(L1 + V);
+      vec3 H2 = normalize(L2 + V);
+      float isTrans = step(uAlpha, 0.97);
+      float isGlowAura = isTrans * step(0.45, emit);
+      float isGlass = isTrans * (1.0 - isGlowAura);
+      float specExp = mix(mix(18.0, 48.0, uMetallic), 110.0, isGlass);
+      float specStr = mix(mix(0.12, 0.52, uMetallic), 0.92, isGlass) * (1.0 - isGlowAura);
+      float spec = pow(max(dot(N, H1), 0.0), specExp) * specStr
+                 + pow(max(dot(N, H2), 0.0), specExp * 0.65) * (specStr * 0.42);
+      float glassFres = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+      float auraFalloff = pow(max(dot(N, V), 0.0), 1.55);
+      vec3 lit = base * (0.42 + 0.52 * d1 + 0.18 * d2)
+               + mix(base * (0.14 * fres), vec3(0.88, 0.94, 1.0) * (0.34 * glassFres), isGlass)
+               + vec3(1.0) * spec + base * emit * 0.90;
+      lit = mix(lit, base * 1.18, isGlowAura);
+      float outAlpha = mix(uAlpha, clamp(uAlpha + glassFres * 0.24 + spec * 0.58, 0.0, 0.96), isGlass);
+      outAlpha = mix(outAlpha, clamp(uAlpha * auraFalloff * 1.35, 0.0, 0.65), isGlowAura);
+      gl_FragColor = vec4(clamp(lit, 0.0, 1.0), outAlpha);
+    }
+  `;
+
+  // Compute rest normals for all prop meshes once
+  propsMeshes.forEach(pm => computeNormals(pm.pos, pm.idx, pm.nrm));
+
+  let activeClipId = "idle_breathe", clipTime = 0.0, curNormT = 0.0, animPlaying = true, animSpeed = 1.0, autoChain = true, clipQueue = [];
+  let curPoseIdx0 = 0, curPoseIdx1 = 0, curPoseLerp = 0.0;
+  let showProps = false, showSet = false;
+
+  const curBodyPos = new Float32Array(bodyPoses[meta.clips.idle_breathe.start]);
+  const curBodyNrm = new Float32Array(nBVerts * 3);
+  const curEyePos  = new Float32Array(eyePoses[meta.clips.idle_breathe.start]);
+  const gazeEyePos = new Float32Array(curEyePos.length);
+  let curBones = bonePoses[meta.clips.idle_breathe.start].map(s => s.slice());
+  computeNormals(curBodyPos, bodyIdx, curBodyNrm);
+
+  let yaw = -0.38, pitch = 0.09, dist = 4.65;
+  let velYaw = 0, velPitch = 0, dragging = false, lastX = 0, lastY = 0;
+  let autoSpin = false, showRig = false, shadeMode = 0, darkEyes = false;
+
+  // Subtle Cursor Gaze & 3D Pick-Up / Shake-to-Dizzy state
+  let gazeEnabled = true, grabMode = false;
+  let targetGazeX = 0, targetGazeY = 0, gazeX = 0, gazeY = 0, gazeWeight = 1.0;
+  let lastPointerMoveT = 0;
+  const GAZE_OFF_CLIPS = new Set([
+    "sleep_loop", "sleep_down", "den_sleep", "den_bedtime", "home_nap",
+    "tpose", "dizzy", "hide_duck", "empty", "box_arrive", "drag_dangle",
+    "fall_loop", "evening_wrap", "den_tuck",
+  ]);
+  let grabbing3D = false, grabMoved3D = false, grabStartX = 0, grabStartY = 0;
+  let grabX = 0, grabY = 0, grabTilt = 0, grabTiltVel = 0, grabTiltTarget = 0;
+  let falling3D = false, fallVy3D = 0;
+  let shakeEnergy3D = 0, lastDragDir3D = 0, pendingDizzy3D = false;
+
+  window._set3DGaze = (nx, ny) => {
+    targetGazeX = Math.max(-1, Math.min(1, nx));
+    targetGazeY = Math.max(-1, Math.min(1, ny));
+    gazeX = targetGazeX; gazeY = targetGazeY;
+    lastPointerMoveT = performance.now();
+  };
+
+  window.addEventListener("pointermove", e => {
+    if (activeTab !== "3d") return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.46;
+    targetGazeX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.45)));
+    targetGazeY = Math.max(-1, Math.min(1, (cy - e.clientY) / (window.innerHeight * 0.45)));
+    lastPointerMoveT = performance.now();
+  });
+  document.addEventListener("pointerleave", () => { targetGazeX = 0; targetGazeY = 0; });
+
+  function hexToRgb(h) {
+    const v = parseInt(h.slice(1), 16);
+    return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+  }
+
+  const GRADIENT_PRESETS = [
+    { name: "Chonky Signature", type: 0, css: "linear-gradient(180deg, #ffca45 0%, #ff7f78 35%, #f24fb0 65%, #3b6aff 100%)", cols: ["#ffca45","#ff7f78","#f24fb0","#1d5cff"], dir: [0, 1] },
+    { name: "Sunset Berry",     type: 1, css: "linear-gradient(180deg, #ffa02e 0%, #ff5a52 45%, #d6369c 78%, #6e3bc4 100%)", cols: ["#ffa02e","#ff5a52","#d6369c","#6e3bc4"], dir: [0, 1] },
+    { name: "Peach Cream",      type: 1, css: "linear-gradient(180deg, #ffe3b8 0%, #ffc09c 48%, #ff917b 100%)", cols: ["#ffe3b8","#ffc5a1","#ffa387","#ff8270"], dir: [0, 1] },
+    { name: "Lavender Mist",    type: 1, css: "linear-gradient(135deg, #f3d7f7 0%, #d4d3fb 55%, #b8c6f8 100%)", cols: ["#f3d7f7","#e2d4fa","#cbd0fa","#b5c4f8"], dir: [0.45, 0.85] },
+    { name: "Tropical Lagoon",  type: 1, css: "linear-gradient(180deg, #42e0c8 0%, #2ab8e0 48%, #217cd6 100%)", cols: ["#42e0c8","#2ec9d9","#259ed9","#1f6ed1"], dir: [0, 1] },
+    { name: "Cotton Sky",       type: 1, css: "linear-gradient(135deg, #52e5dc 0%, #6ba8ff 50%, #9b7dff 100%)", cols: ["#52e5dc","#5ec7f5","#789cff","#9c78ff"], dir: [0.6, 0.75] },
+    { name: "Golden Honey",     type: 1, css: "linear-gradient(180deg, #ffe259 0%, #ffc446 50%, #ffa03d 100%)", cols: ["#ffe259","#ffd14d","#ffb842","#ff9b38"], dir: [0, 1] },
+    { name: "Periwinkle Ice",   type: 1, css: "linear-gradient(180deg, #d7c7ff 0%, #b8ceff 52%, #92c8ff 100%)", cols: ["#d7c7ff","#c4ccff","#a8cbff","#8bc4ff"], dir: [0, 1] },
+    { name: "Lime Mint",        type: 1, css: "linear-gradient(180deg, #e0f59d 0%, #b6ef9e 50%, #8be0a4 100%)", cols: ["#e0f59d","#c8f29d","#a4ea9f","#84dea6"], dir: [0, 1] },
+    { name: "Electric Orchid",  type: 1, css: "linear-gradient(135deg, #d946b8 0%, #9b3bd9 55%, #6629d4 100%)", cols: ["#d946b8","#b540cc","#8b36d9","#6228d4"], dir: [0.5, 0.8] },
+    { name: "Mango Flame",      type: 1, css: "linear-gradient(180deg, #ffcc00 0%, #ff9514 48%, #eb4d26 100%)", cols: ["#ffcc00","#ffa80f","#f5731b","#e64526"], dir: [0, 1] },
+    { name: "Midnight Plum",    type: 1, css: "linear-gradient(135deg, #3c227a 0%, #6d2e94 52%, #b83a8a 100%)", cols: ["#3c227a","#5c2a8c","#8f3392","#bd3c88"], dir: [0.55, 0.8] },
+    { name: "Pride Rainbow",    type: 4, css: "linear-gradient(180deg, #fa5261 0%, #ffa838 20%, #faeb4d 40%, #5ce085 60%, #42a3fa 80%, #945cf5 100%)", cols: ["#fa5261","#faeb4d","#5ce085","#945cf5"], dir: [0, 1] },
+    { name: "Iridescent Pearl", type: 1, css: "linear-gradient(135deg, #e6b8ff 0%, #ffd6eb 50%, #f5ffd1 100%)", cols: ["#e6b8ff","#f7c7f0","#ffe4de","#f2ffcf"], dir: [0.6, 0.75] },
+    { name: "Terracotta Blush", type: 1, css: "linear-gradient(180deg, #f59c78 0%, #e87a6a 52%, #d45b5b 100%)", cols: ["#f59c78","#ee8970","#e06f63","#cf5558"], dir: [0, 1] },
+    { name: "Seafoam Breeze",   type: 1, css: "linear-gradient(180deg, #9af2c8 0%, #6adce0 52%, #4cbbe0 100%)", cols: ["#9af2c8","#7ee8d4","#5fd4e0","#47b6e0"], dir: [0, 1] },
+    { name: "Twilight Dusk",    type: 1, css: "linear-gradient(180deg, #2d3e5e 0%, #565278 48%, #8f5c7a 78%, #b36b78 100%)", cols: ["#2d3e5e","#525075","#845a78","#b36b78"], dir: [0, 1] },
+    { name: "Rose Champagne",   type: 1, css: "linear-gradient(180deg, #ffefc2 0%, #ffd5c2 52%, #ffb8c6 100%)", cols: ["#ffefc2","#ffe0c2","#ffcabf","#ffb5c6"], dir: [0, 1] },
+    { name: "Azure Glow",       type: 1, css: "linear-gradient(180deg, #8cf0ff 0%, #6bc9ff 50%, #5e9cff 100%)", cols: ["#8cf0ff","#78daff","#66b8ff","#5c94ff"], dir: [0, 1] },
+    { name: "Flamingo Sunset",  type: 1, css: "linear-gradient(135deg, #ffa05c 0%, #ff737d 52%, #ff5799 100%)", cols: ["#ffa05c","#ff866e","#ff6b86","#ff529c"], dir: [0.5, 0.8] },
+    { name: "Teal Violet",      type: 1, css: "linear-gradient(135deg, #16c9a8 0%, #4496c9 52%, #7d68d1 100%)", cols: ["#16c9a8","#30b0ba","#5888cc","#8263d4"], dir: [0.6, 0.75] },
+    { name: "Deep Space",       type: 1, css: "linear-gradient(180deg, #3b4661 0%, #2a3154 52%, #1d2040 100%)", cols: ["#3b4661","#303859","#252a4c","#1b1e3d"], dir: [0, 1] },
+    { name: "Candy Horizon",    type: 1, css: "linear-gradient(180deg, #ff99a8 0%, #ffd6e0 48%, #ffe8c7 100%)", cols: ["#ff99a8","#ffbcc8","#ffdce0","#ffe7c2"], dir: [0, 1] },
+    { name: "Iris Dusk",        type: 1, css: "linear-gradient(135deg, #9c72d4 0%, #7d74db 50%, #5c78e0 100%)", cols: ["#9c72d4","#8a73d8","#7276dd","#5978e3"], dir: [0.5, 0.8] },
+    { name: "Starburst Pink",   type: 2, css: "radial-gradient(circle, #fff3a1 0%, #ff9ea8 48%, #e352b8 100%)", cols: ["#fff3a1","#ff9ca8","#df4cb5","#df4cb5"], dir: [0, 1] },
+    { name: "Ice Nova",         type: 2, css: "radial-gradient(circle, #ffffff 0%, #b5f2ff 45%, #59b4ff 100%)", cols: ["#ffffff","#aeeeff","#4eaaff","#4eaaff"], dir: [0, 1] },
+  ];
+
+  const SOLID_PRESETS = [
+    { name: "Pure Snow",      hex: "#f4f4f6", suggestDarkEyes: true },
+    { name: "Warm Cream",     hex: "#f2e3c6", suggestDarkEyes: true },
+    { name: "Lemon Pop",      hex: "#f8dc56" },
+    { name: "Marigold",       hex: "#f5ae08" },
+    { name: "Tangerine",      hex: "#f48c25" },
+    { name: "Coral Peach",    hex: "#ff7c5c" },
+    { name: "Tomato Red",     hex: "#e64a3b" },
+    { name: "Bubblegum Pink", hex: "#f06e9c" },
+    { name: "Pastel Pink",    hex: "#f9b7d6" },
+    { name: "Soft Periwinkle",hex: "#c1b6ff" },
+    { name: "Royal Violet",   hex: "#7d4ce0" },
+    { name: "Baby Sky",       hex: "#8cbdff" },
+    { name: "Cobalt Blue",    hex: "#3668e6" },
+    { name: "Midnight Navy",  hex: "#293a6b" },
+    { name: "Emerald Teal",   hex: "#27b8a8" },
+    { name: "Mint Ice",       hex: "#9de5be" },
+    { name: "Lime Zest",      hex: "#a8df4d" },
+    { name: "Forest Pine",    hex: "#418252" },
+    { name: "Cocoa Bear",     hex: "#785035" },
+    { name: "Sand Latte",     hex: "#d2b289" },
+    { name: "Silver Mist",    hex: "#b8bcc7" },
+    { name: "Charcoal Plush", hex: "#434650" },
+  ];
+
+  let activeSkin = {
+    name: GRADIENT_PRESETS[0].name,
+    type: 0,
+    cols: GRADIENT_PRESETS[0].cols.map(hexToRgb),
+    dir: GRADIENT_PRESETS[0].dir,
+  };
+
+  const activeSkinLabel = document.getElementById("activeSkinLabel");
+  const gradContainer = document.getElementById("gradientSwatches");
+  const solidContainer = document.getElementById("solidSwatches");
+  const eyeWhiteBtn = document.getElementById("eyeWhiteBtn");
+  const eyeDarkBtn = document.getElementById("eyeDarkBtn");
+
+  function setEyeStyle(isDark) {
+    darkEyes = isDark;
+    eyeWhiteBtn.classList.toggle("active", !darkEyes);
+    eyeDarkBtn.classList.toggle("active", darkEyes);
+  }
+  eyeWhiteBtn.addEventListener("click", () => { setEyeStyle(false); activeSkin.manualDark = false; });
+  eyeDarkBtn.addEventListener("click", () => { setEyeStyle(true); activeSkin.manualDark = true; });
+
+  function applySkinPreset(skin, el) {
+    activeSkin = skin;
+    activeSkinLabel.textContent = skin.name;
+    document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+    if (el) el.classList.add("active");
+    if (skin.suggestDarkEyes) setEyeStyle(true);
+    else if (darkEyes && !skin.manualDark) setEyeStyle(false);
+
+    for (let t = 0; t < nBTris; t++) {
+      const a = bodyIdx[t*3]*3, b = bodyIdx[t*3+1]*3, c = bodyIdx[t*3+2]*3;
+      const rx = (b0[a]+b0[b]+b0[c])/3, ry = (b0[a+1]+b0[b+1]+b0[c+1])/3, rz = (b0[a+2]+b0[b+2]+b0[c+2])/3;
+      let col;
+      if (skin.type === 0) col = evalChonkyCol(rx, ry, rz);
+      else if (skin.type === 3) col = skin.cols[0];
+      else if (skin.type === 2) {
+        const r = Math.min(1, Math.hypot(rx*0.5/0.46, (ry*0.5+0.05)/0.46, (rz*0.5-0.52)/0.54));
+        col = mix3(mix3(skin.cols[0], skin.cols[1], sstep(0.05,0.55,r)), skin.cols[2], sstep(0.48,0.96,r));
+      } else {
+        const u = Math.max(0, Math.min(1, 0.5 + (0.5 - rz*0.5)*skin.dir[1] + rx*0.5*skin.dir[0]));
+        col = mix3(mix3(mix3(skin.cols[0], skin.cols[1], sstep(0.02,0.36,u)), skin.cols[2], sstep(0.34,0.68,u)), skin.cols[3], sstep(0.66,0.98,u));
+      }
+      triBaseCol[t*3]=col[0]; triBaseCol[t*3+1]=col[1]; triBaseCol[t*3+2]=col[2];
+    }
+  }
+
+  GRADIENT_PRESETS.forEach((g, idx) => {
+    const sw = document.createElement("button");
+    sw.className = "swatch" + (idx === 0 ? " active" : "");
+    sw.style.background = g.css;
+    sw.title = g.name;
+    sw.addEventListener("click", () => applySkinPreset({ name: g.name, type: g.type, cols: g.cols.map(hexToRgb), dir: g.dir }, sw));
+    gradContainer.appendChild(sw);
+  });
+
+  SOLID_PRESETS.forEach(s => {
+    const sw = document.createElement("button");
+    sw.className = "swatch";
+    sw.style.background = s.hex;
+    sw.title = s.name;
+    const rgb = hexToRgb(s.hex);
+    sw.addEventListener("click", () => applySkinPreset({ name: s.name, type: 3, cols: [rgb, rgb, rgb, rgb], dir: [0, 1], suggestDarkEyes: !!s.suggestDarkEyes }, sw));
+    solidContainer.appendChild(sw);
+  });
+
+  let gl = null, ctx2d = null, res = null, dirtyBuffers = true, use2D = false;
+
+  const scrubber = document.getElementById("animScrubber");
+  const frameReadout = document.getElementById("frameReadout");
+  const btnPlayPause = document.getElementById("btnPlayPause");
+  const btnGrab = document.getElementById("btnGrab");
+  const btnGaze = document.getElementById("btnGaze");
+  const btnProps = document.getElementById("btnProps");
+  const btnSet = document.getElementById("btnSet");
+  const btnRig = document.getElementById("btnRig");
+  const btnSpin = document.getElementById("btnSpin");
+  const btnResetCam = document.getElementById("btnResetCam");
+  const btnLoopOneShot = document.getElementById("btnLoopOneShot");
+  const btnJumpArc = document.getElementById("btnJumpArc");
+  const btnNapArc = document.getElementById("btnNapArc");
+  const btnDizzyArc = document.getElementById("btnDizzyArc");
+
+  function highlightClipButton(cid) {
+    if (activeTab === "3d") globalStatus.textContent = cid;
+    document.querySelectorAll(".clip-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.clipId === cid));
+  }
+  window._sync3DStatus = () => { globalStatus.textContent = activeClipId; };
+
+  function selectClip(cid, clearQueue = true) {
+    if (clearQueue) clipQueue = [];
+    activeClipId = cid; clipTime = 0.0; animPlaying = true;
+    btnPlayPause.textContent = "⏸";
+    highlightClipButton(cid);
+    updateWardrobeConflictBanner();
+    sampleActiveClip(0.0);
+  }
+
+  function sampleActiveClip(normT) {
+    const info = meta.clips[activeClipId];
+    const count = info.count;
+    let i0, i1, t;
+    if (count <= 1) { i0 = 0; i1 = 0; t = 0; }
+    else if (info.loop) {
+      const p = ((normT % 1.0) + 1.0) % 1.0;
+      const f = p * count;
+      i0 = Math.floor(f) % count; i1 = (i0 + 1) % count; t = f - Math.floor(f);
+    } else {
+      const p = Math.max(0.0, Math.min(1.0, normT));
+      const f = p * (count - 1);
+      i0 = Math.min(count - 1, Math.floor(f)); i1 = Math.min(count - 1, i0 + 1); t = f - i0;
+    }
+    const bA = bodyPoses[info.start + i0], bB = bodyPoses[info.start + i1];
+    const eA = eyePoses[info.start + i0],  eB = eyePoses[info.start + i1];
+    const sA = bonePoses[info.start + i0], sB = bonePoses[info.start + i1];
+    curPoseIdx0 = info.start + i0;
+    curPoseIdx1 = info.start + i1;
+    curPoseLerp = t;
+    curNormT = Math.max(0.0, Math.min(1.0, normT));
+    for (let i = 0; i < curBodyPos.length; i++) curBodyPos[i] = bA[i] + (bB[i] - bA[i]) * t;
+    for (let i = 0; i < curEyePos.length; i++)  curEyePos[i]  = eA[i] + (eB[i] - eA[i]) * t;
+    for (let b = 0; b < nBones; b++) {
+      for (let k = 0; k < 6; k++) curBones[b][k] = sA[b][k] + (sB[b][k] - sA[b][k]) * t;
+      curBones[b][6] = sA[b][6];
+    }
+    computeNormals(curBodyPos, bodyIdx, curBodyNrm);
+    dirtyBuffers = true;
+
+    const pDisp = Math.max(0.0, Math.min(1.0, normT));
+    const fTotal = info.frames30 || count;
+    const fNum = Math.min(fTotal, Math.floor(pDisp * fTotal) + 1);
+    frameReadout.textContent = "F" + String(fNum).padStart(2, "0") + "/" + String(fTotal).padStart(2, "0");
+    scrubber.value = Math.round(pDisp * 1000);
+  }
+
+  function resetCamera() { yaw = -0.38; pitch = 0.09; dist = 4.65; velYaw = 0; velPitch = 0; }
+
+  btnJumpArc.addEventListener("click", () => {
+    clipQueue = ["fall_loop", "land_squish", "idle_breathe"];
+    selectClip("jump_up", false);
+  });
+  btnNapArc.addEventListener("click", () => {
+    clipQueue = ["sleep_loop", "wake_stretch", "idle_breathe"];
+    selectClip("sleep_down", false);
+  });
+  if (btnDizzyArc) {
+    btnDizzyArc.addEventListener("click", () => {
+      if (meta.clips.dizzy) {
+        clipQueue = ["idle_breathe"];
+        selectClip("dizzy", false);
+      }
+    });
+  }
+  btnGrab.addEventListener("click", () => {
+    grabMode = !grabMode;
+    btnGrab.classList.toggle("active", grabMode);
+    canvas.style.cursor = grabMode ? "grab" : "";
+  });
+  btnGaze.addEventListener("click", () => {
+    gazeEnabled = !gazeEnabled;
+    btnGaze.classList.toggle("active", gazeEnabled);
+    if (!gazeEnabled) { targetGazeX = 0; targetGazeY = 0; }
+  });
+  btnLoopOneShot.addEventListener("click", () => {
+    autoChain = !autoChain;
+    btnLoopOneShot.textContent = autoChain ? "Auto-Chain" : "Loop Clip";
+    btnLoopOneShot.classList.toggle("active", !autoChain);
+  });
+  document.querySelectorAll(".spd-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      animSpeed = Number(btn.dataset.spd);
+      document.querySelectorAll(".spd-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === animSpeed));
+    });
+  });
+  btnPlayPause.addEventListener("click", () => {
+    animPlaying = !animPlaying;
+    btnPlayPause.textContent = animPlaying ? "⏸" : "▶";
+  });
+  scrubber.addEventListener("input", () => {
+    animPlaying = false; btnPlayPause.textContent = "▶";
+    const info = meta.clips[activeClipId];
+    const dur = Math.max(0.05, info.count / info.fps);
+    const norm = Number(scrubber.value) / 1000.0;
+    clipTime = norm * dur;
+    sampleActiveClip(norm);
+  });
+  document.querySelectorAll(".shade-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      shadeMode = Number(btn.dataset.shade);
+      document.querySelectorAll(".shade-btn").forEach(b => b.classList.toggle("glass-active", Number(b.dataset.shade) === shadeMode));
+    });
+  });
+  btnProps.addEventListener("click", () => { showProps = !showProps; btnProps.classList.toggle("active", showProps); updateWardrobeConflictBanner(); });
+  btnSet.addEventListener("click", () => { showSet = !showSet; btnSet.classList.toggle("active", showSet); });
+  btnRig.addEventListener("click", () => { showRig = !showRig; btnRig.classList.toggle("active", showRig); });
+  btnSpin.addEventListener("click", () => { autoSpin = !autoSpin; btnSpin.classList.toggle("active", autoSpin); });
+  btnResetCam.addEventListener("click", resetCamera);
+
+  window.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space" && activeTab === "3d") { e.preventDefault(); btnPlayPause.click(); }
+    else if (e.key === "r" || e.key === "R") resetCamera();
+    else if (e.key === "1") switchTab("3d");
+    else if (e.key === "2") switchTab("2d");
+  });
+
+  function bindPointerEvents(el) {
+    el.addEventListener("pointerdown", e => {
+      lastX = e.clientX; lastY = e.clientY;
+      // Pick up Chonky if Pick Up mode is ON, Shift is held, OR Chonky is currently Dizzy and clicked near center!
+      const rect = el.getBoundingClientRect();
+      const relX = (e.clientX - (rect.left + rect.width * 0.5)) / Math.max(1, rect.width);
+      const relY = (e.clientY - (rect.top + rect.height * 0.5)) / Math.max(1, rect.height);
+      const nearChonky = Math.hypot(relX, relY) < 0.28;
+      const shouldGrab = grabMode || e.shiftKey || (activeClipId === "dizzy" && nearChonky);
+
+      if (shouldGrab) {
+        grabbing3D = true;
+        grabMoved3D = false;
+        falling3D = false;
+        pendingDizzy3D = false;
+        shakeEnergy3D = 0;
+        lastDragDir3D = 0;
+        grabStartX = e.clientX;
+        grabStartY = e.clientY;
+        autoSpin = false; btnSpin.classList.remove("active");
+        el.style.cursor = "grabbing";
+        el.setPointerCapture(e.pointerId);
+        // Immediate gentle pickup feedback when grabbing while dizzy or in Pick Up mode
+        if (activeClipId === "dizzy") {
+          grabMoved3D = true;
+          selectClip("drag_dangle", true);
+          grabY = Math.max(grabY, 0.12);
+        }
+        return;
+      }
+
+      dragging = true;
+      autoSpin = false; btnSpin.classList.remove("active");
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", e => {
+      if (grabbing3D) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        if (!grabMoved3D && Math.hypot(e.clientX - grabStartX, e.clientY - grabStartY) > 6) {
+          grabMoved3D = true;
+          selectClip("drag_dangle", true);
+        }
+        if (grabMoved3D) {
+          const scale = dist * 0.00145;
+          grabX = Math.max(-1.45, Math.min(1.45, grabX + dx * scale));
+          grabY = Math.max(0.06, Math.min(1.15, grabY - dy * scale));
+          grabTiltTarget = Math.max(-0.42, Math.min(0.42, -dx * 0.017));
+          // Shake detection: fast reversals or high speed builds dizzy energy!
+          const dir = Math.abs(dx) > 3.5 ? Math.sign(dx) : 0;
+          if (dir !== 0 && lastDragDir3D !== 0 && dir !== lastDragDir3D) {
+            shakeEnergy3D += 0.34 + Math.min(0.35, Math.abs(dx) * 0.012);
+          } else if (Math.hypot(dx, dy) > 16) {
+            shakeEnergy3D += Math.hypot(dx, dy) * 0.0055;
+          }
+          if (dir !== 0) lastDragDir3D = dir;
+        }
+        return;
+      }
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      velYaw = -dx * 0.0085; velPitch = dy * 0.007;
+      yaw += velYaw; pitch = Math.max(-1.15, Math.min(1.15, pitch + velPitch));
+    });
+    function endPointer3D() {
+      if (grabbing3D) {
+        grabbing3D = false;
+        grabTiltTarget = 0;
+        el.style.cursor = grabMode ? "grab" : "";
+        if (grabMoved3D) {
+          pendingDizzy3D = (shakeEnergy3D >= 1.0 && !!meta.clips.dizzy);
+          if (grabY > 0.06) {
+            falling3D = true;
+            fallVy3D = 0;
+            selectClip("fall_loop", true);
+          } else {
+            grabY = 0;
+            clipQueue = pendingDizzy3D ? ["dizzy", "idle_breathe"] : ["idle_breathe"];
+            selectClip("land_squish", false);
+          }
+        }
+        return;
+      }
+      dragging = false;
+    }
+    el.addEventListener("pointerup", endPointer3D);
+    el.addEventListener("pointercancel", endPointer3D);
+    el.addEventListener("wheel", e => {
+      e.preventDefault();
+      dist = Math.max(2.0, Math.min(7.5, dist + e.deltaY * 0.0028));
+    }, { passive: false });
+    el.addEventListener("dblclick", resetCamera);
+  }
+
+  function switchTo2D() {
+    if (use2D && ctx2d) return;
+    use2D = true; gl = null; res = null;
+    const fresh = document.createElement("canvas");
+    fresh.id = "glCanvas"; fresh.className = "w-full h-full";
+    canvas.replaceWith(fresh); canvas = fresh;
+    bindPointerEvents(canvas); ctx2d = canvas.getContext("2d");
+    statusEl.style.display = "none";
+  }
+
+  function initRenderer() {
+    bindPointerEvents(canvas);
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); switchTo2D(); });
+    try { gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+    if (!gl || gl.isContextLost()) { switchTo2D(); return; }
+
+    function compile(type, src) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    function link(vs, fs) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    try {
+      const progBody = link(VS_BODY, FS_BODY), progSimple = link(VS_SIMPLE, FS_SIMPLE), progProp = link(VS_PROP, FS_PROP);
+      const bufBodyPos = gl.createBuffer(), bufBodyNrm = gl.createBuffer(), bufBodyRest = gl.createBuffer();
+      const bufBodyIdx = gl.createBuffer(), bufBodyWire = gl.createBuffer(), bufEyePos = gl.createBuffer();
+      const bufEyeIdx = gl.createBuffer(), bufBones = gl.createBuffer(), bufFloor = gl.createBuffer();
+      const bufPropPos = gl.createBuffer(), bufPropNrm = gl.createBuffer(), bufPropCol = gl.createBuffer(), bufPropIdx = gl.createBuffer();
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufBodyRest); gl.bufferData(gl.ARRAY_BUFFER, bodyPoses[0], gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufBodyIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bodyIdx, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufBodyWire); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bodyWireIdx, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufEyeIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, eyeIdx, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufFloor); gl.bufferData(gl.ARRAY_BUFFER, floorRingArr, gl.STATIC_DRAW);
+
+      res = {
+        progBody, progSimple, progProp,
+        bufBodyPos, bufBodyNrm, bufBodyRest, bufBodyIdx, bufBodyWire, bufEyePos, bufEyeIdx, bufBones, bufFloor,
+        bufPropPos, bufPropNrm, bufPropCol, bufPropIdx,
+        locPos: gl.getAttribLocation(progBody, "aPos"), locNrm: gl.getAttribLocation(progBody, "aNrm"), locRest: gl.getAttribLocation(progBody, "aRest"),
+        uMVP: gl.getUniformLocation(progBody, "uMVP"), uModel: gl.getUniformLocation(progBody, "uModel"),
+        uCamPos: gl.getUniformLocation(progBody, "uCamPos"), uMode: gl.getUniformLocation(progBody, "uMode"),
+        uStyleType: gl.getUniformLocation(progBody, "uStyleType"),
+        uCol0: gl.getUniformLocation(progBody, "uCol0"), uCol1: gl.getUniformLocation(progBody, "uCol1"),
+        uCol2: gl.getUniformLocation(progBody, "uCol2"), uCol3: gl.getUniformLocation(progBody, "uCol3"),
+        uGradDir: gl.getUniformLocation(progBody, "uGradDir"),
+        sPos: gl.getAttribLocation(progSimple, "aPos"), sMVP: gl.getUniformLocation(progSimple, "uMVP"), sCol: gl.getUniformLocation(progSimple, "uColor"),
+        pPos: gl.getAttribLocation(progProp, "aPos"), pNrm: gl.getAttribLocation(progProp, "aNrm"), pCol: gl.getAttribLocation(progProp, "aCol"),
+        pMVP: gl.getUniformLocation(progProp, "uMVP"), pCamPos: gl.getUniformLocation(progProp, "uCamPos"), pMode: gl.getUniformLocation(progProp, "uMode"),
+        pTint: gl.getUniformLocation(progProp, "uTint"), pAlpha: gl.getUniformLocation(progProp, "uAlpha"), pMetal: gl.getUniformLocation(progProp, "uMetallic"),
+      };
+      statusEl.style.display = "none";
+    } catch (e) { switchTo2D(); }
+  }
+
+  function mat4Persp(fovy, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovy * 0.5), nf = 1.0 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function mat4LookAt(eye, ctr, up) {
+    let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
+    let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+    ]);
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  }
+  const ID4 = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  function buildCharModelMatrix(tx, ty, tiltRad, yawRad) {
+    if (Math.abs(tx) < 1e-5 && Math.abs(ty) < 1e-5 && Math.abs(tiltRad) < 1e-5 && Math.abs(yawRad) < 1e-5) {
+      return ID4;
+    }
+    const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+    const cz = Math.cos(tiltRad), sz = Math.sin(tiltRad);
+    // Rotate around Y (subtle gaze yaw), then pivot-tilt around Z at top of Chonky (0, 0.70, 0), then translate (tx, ty, 0)
+    const py = 0.70;
+    const mYaw = new Float32Array([
+      cy, 0, -sy, 0,
+      0,  1,  0,  0,
+      sy, 0,  cy, 0,
+      0,  0,  0,  1,
+    ]);
+    const t0x = tx + py * sz;
+    const t0y = ty + py * (1 - cz);
+    const mTilt = new Float32Array([
+      cz,  sz, 0, 0,
+      -sz, cz, 0, 0,
+      0,   0,  1, 0,
+      t0x, t0y, 0, 1,
+    ]);
+    return mat4Mul(mTilt, mYaw);
+  }
+
+  function evalActiveProps() {
+    if (!propsMeta || !propsMeta.frames) return [];
+    const list0 = propsMeta.frames[curPoseIdx0] || [];
+    const list1 = propsMeta.frames[curPoseIdx1] || [];
+    const map1 = new Map();
+    for (const r of list1) map1.set(r.m, r);
+    const out = [];
+    for (const r0 of list0) {
+      const pm = propsMeshes[r0.m];
+      if (!pm) continue;
+      if (pm.meta.category === "prop" && !showProps) continue;
+      if (pm.meta.category === "set" && !showSet) continue;
+      const r1 = map1.get(r0.m);
+      const t = r1 ? curPoseLerp : 0.0;
+      const pos = pm.curPos;
+      if (r0.d !== undefined) {
+        const d0 = propsDeforms[r0.d];
+        const d1 = (r1 && r1.d !== undefined) ? propsDeforms[r1.d] : d0;
+        for (let i = 0; i < pos.length; i++) pos[i] = d0[i] + (d1[i] - d0[i]) * t;
+      } else if (r0.x) {
+        const m0 = r0.x, m1 = (r1 && r1.x) ? r1.x : m0;
+        const m = new Array(12);
+        for (let k = 0; k < 12; k++) m[k] = m0[k] + (m1[k] - m0[k]) * t;
+        const src = pm.pos, nv = pm.meta.nVerts;
+        for (let i = 0; i < nv; i++) {
+          const sx = src[i*3], sy = src[i*3+1], sz = src[i*3+2];
+          pos[i*3]   = m[0]*sx + m[1]*sy + m[2]*sz  + m[3];
+          pos[i*3+1] = m[4]*sx + m[5]*sy + m[6]*sz  + m[7];
+          pos[i*3+2] = m[8]*sx + m[9]*sy + m[10]*sz + m[11];
+        }
+      }
+      computeNormals(pos, pm.idx, pm.curNrm);
+      const tint = r0.t || null;
+      const alpha = tint ? tint[4] : pm.meta.alpha;
+      out.push({ pm, tint, alpha });
+    }
+    return out;
+  }
+
+  const projB = new Float32Array(nBVerts * 3), projE = new Float32Array(nEVerts * 3);
+  function render2D(w, h, mvp) {
+    const ctx = ctx2d;
+    const grad = ctx.createRadialGradient(w*0.5, h*0.46, 10, w*0.5, h*0.5, Math.max(w,h)*0.65);
+    grad.addColorStop(0, "#151126"); grad.addColorStop(0.6, "#06060b"); grad.addColorStop(1, "#020205");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+    function projectVerts(src, dst, n) {
+      const hw = w * 0.5, hh = h * 0.5;
+      for (let i = 0; i < n; i++) {
+        const px = src[i*3], py = src[i*3+2] - 1.0, pz = -src[i*3+1];
+        const cw = mvp[3]*px + mvp[7]*py + mvp[11]*pz + mvp[15];
+        const inv = 1.0 / (cw || 1.0);
+        dst[i*3]   = (mvp[0]*px + mvp[4]*py + mvp[8]*pz  + mvp[12]) * inv * hw + hw;
+        dst[i*3+1] = hh - (mvp[1]*px + mvp[5]*py + mvp[9]*pz  + mvp[13]) * inv * hh;
+        dst[i*3+2] = (mvp[2]*px + mvp[6]*py + mvp[10]*pz + mvp[14]) * inv;
+      }
+    }
+    projectVerts(curBodyPos, projB, nBVerts);
+    projectVerts(gazeEyePos, projE, nEVerts);
+
+    const drawList = [], l1 = [-0.45, 0.70, 0.55];
+    for (let t = 0; t < nBTris; t++) {
+      const i0 = bodyIdx[t*3], i1 = bodyIdx[t*3+1], i2 = bodyIdx[t*3+2];
+      const x0=projB[i0*3], y0=projB[i0*3+1], x1=projB[i1*3], y1=projB[i1*3+1], x2=projB[i2*3], y2=projB[i2*3+1];
+      if ((x1-x0)*(y2-y0) - (y1-y0)*(x2-x0) >= 0) continue;
+      drawList.push({ t, z: (projB[i0*3+2]+projB[i1*3+2]+projB[i2*3+2])*0.333, kind: 0, x0, y0, x1, y1, x2, y2, i0 });
+    }
+    for (let t = 0; t < nETris; t++) {
+      const i0 = eyeIdx[t*3], i1 = eyeIdx[t*3+1], i2 = eyeIdx[t*3+2];
+      drawList.push({ t, z: (projE[i0*3+2]+projE[i1*3+2]+projE[i2*3+2])*0.333 - 0.008, kind: 1,
+        x0: projE[i0*3], y0: projE[i0*3+1], x1: projE[i1*3], y1: projE[i1*3+1], x2: projE[i2*3], y2: projE[i2*3+1], i0 });
+    }
+    // Include active 3D props, sets & equipped wardrobe in software fallback too!
+    const activeProps = evalActiveProps().concat(evalActiveWardrobe(performance.now()));
+    for (const ap of activeProps) {
+      const pm = ap.pm, nv = pm.meta.nVerts, nt = pm.meta.nTris;
+      const projP = new Float32Array(nv * 3);
+      projectVerts(pm.curPos, projP, nv);
+      for (let t = 0; t < nt; t++) {
+        const i0 = pm.idx[t*3], i1 = pm.idx[t*3+1], i2 = pm.idx[t*3+2];
+        const x0=projP[i0*3], y0=projP[i0*3+1], x1=projP[i1*3], y1=projP[i1*3+1], x2=projP[i2*3], y2=projP[i2*3+1];
+        const nx = pm.curNrm[i0*3], ny = pm.curNrm[i0*3+2], nz = -pm.curNrm[i0*3+1];
+        const diff = Math.max(0, Math.min(1, (Math.abs(nx*l1[0] + ny*l1[1] + nz*l1[2]) + 0.45) / 1.45));
+        const cr = ap.tint ? ap.tint[0]*255 : pm.col[i0*4];
+        const cg = ap.tint ? ap.tint[1]*255 : pm.col[i0*4+1];
+        const cb = ap.tint ? ap.tint[2]*255 : pm.col[i0*4+2];
+        const em = ap.tint ? ap.tint[3] : (pm.col[i0*4+3] / 127.0);
+        const sh = 0.56 + 0.46 * diff + em * 0.55;
+        drawList.push({
+          z: (projP[i0*3+2]+projP[i1*3+2]+projP[i2*3+2])*0.333,
+          kind: 2, x0, y0, x1, y1, x2, y2,
+          fill: `rgba(${Math.min(255,(cr*sh)|0)},${Math.min(255,(cg*sh)|0)},${Math.min(255,(cb*sh)|0)},${ap.alpha.toFixed(2)})`
+        });
+      }
+    }
+    drawList.sort((a, b) => b.z - a.z);
+    for (let k = 0; k < drawList.length; k++) {
+      const d = drawList[k];
+      ctx.beginPath(); ctx.moveTo(d.x0, d.y0); ctx.lineTo(d.x1, d.y1); ctx.lineTo(d.x2, d.y2); ctx.closePath();
+      if (d.kind === 1) { ctx.fillStyle = darkEyes ? "#1b1c26" : "#fffcfd"; ctx.fill(); }
+      else if (d.kind === 2) { ctx.fillStyle = d.fill; ctx.fill(); }
+      else {
+        const nx = curBodyNrm[d.i0*3], ny = curBodyNrm[d.i0*3+2], nz = -curBodyNrm[d.i0*3+1];
+        const diff = Math.max(0, Math.min(1, (nx*l1[0] + ny*l1[1] + nz*l1[2] + 0.45) / 1.45));
+        const sh = 0.56 + 0.48 * diff;
+        const r = shadeMode===1 ? 214*sh : triBaseCol[d.t*3]*255*sh;
+        const g = shadeMode===1 ? 210*sh : triBaseCol[d.t*3+1]*255*sh;
+        const b = shadeMode===1 ? 224*sh : triBaseCol[d.t*3+2]*255*sh;
+        ctx.fillStyle = `rgb(${Math.min(255,r|0)},${Math.min(255,g|0)},${Math.min(255,b|0)})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  initRenderer();
+  restoreInitialWardrobe();
+  highlightClipButton(activeClipId);
+  {
+    const qp0 = new URLSearchParams(window.location.search);
+    if (qp0.get("yaw") !== null) yaw = parseFloat(qp0.get("yaw"));
+    if (qp0.get("pitch") !== null) pitch = parseFloat(qp0.get("pitch"));
+    if (qp0.get("dist") !== null) dist = parseFloat(qp0.get("dist"));
+    const c0 = qp0.get("clip");
+    if (c0 && meta.clips[c0]) {
+      const f0 = qp0.get("f");
+      window._select3DClip(c0, f0 !== null ? parseFloat(f0) : null);
+    }
+  }
+
+  let lastT = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - lastT) / 1000.0);
+    lastT = now;
+
+    if (activeTab !== "3d") return;
+    if (!use2D && (!gl || gl.isContextLost())) switchTo2D();
+
+    const dpr = Math.min(window.devicePixelRatio || 1, use2D ? 1.5 : 2);
+    const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      if (!use2D && gl) gl.viewport(0, 0, w, h);
+    }
+
+    if (autoSpin && !dragging) yaw += dt * 0.45;
+    else if (!dragging) {
+      yaw += velYaw; pitch = Math.max(-1.15, Math.min(1.15, pitch + velPitch));
+      velYaw *= 0.90; velPitch *= 0.90;
+    }
+
+    const info = meta.clips[activeClipId];
+    if (animPlaying && info.count > 1) {
+      const dur = info.count / info.fps;
+      clipTime += dt * animSpeed;
+      if (clipTime >= dur) {
+        if (clipQueue.length > 0) selectClip(clipQueue.shift(), false);
+        else if (info.loop || !autoChain || !info.next) { clipTime %= dur; sampleActiveClip(clipTime / dur); }
+        else selectClip(info.next, true);
+      } else {
+        sampleActiveClip(clipTime / dur);
+      }
+    }
+
+    // Update 3D Pick-Up pendulum physics & gravity drop
+    if (grabbing3D) {
+      grabTiltTarget *= Math.exp(-dt * 8.0);
+      shakeEnergy3D = Math.max(0, shakeEnergy3D - dt * 0.42);
+    } else if (falling3D) {
+      fallVy3D += 7.8 * dt;
+      grabY -= fallVy3D * dt;
+      grabX *= Math.exp(-dt * 5.0);
+      grabTiltTarget = 0;
+      if (grabY <= 0) {
+        grabY = 0;
+        falling3D = false;
+        clipQueue = pendingDizzy3D ? ["dizzy", "idle_breathe"] : ["idle_breathe"];
+        pendingDizzy3D = false;
+        selectClip("land_squish", false);
+      }
+    } else {
+      grabX *= Math.exp(-dt * 7.5);
+      grabY *= Math.exp(-dt * 9.0);
+      grabTiltTarget = 0;
+    }
+    // Spring-damper for pendulum swing tilt
+    const tiltAcc = (grabTiltTarget - grabTilt) * 85.0 - grabTiltVel * 10.5;
+    grabTiltVel += tiltAcc * dt;
+    grabTilt += grabTiltVel * dt;
+
+    // Update Ultra-Subtle Cursor Gaze (silky damping + idle auto-relax + state-aware attenuation)
+    const idleMs = now - lastPointerMoveT;
+    const allowGaze = gazeEnabled && !grabbing3D && !falling3D && !GAZE_OFF_CLIPS.has(activeClipId);
+    const targetWeight = allowGaze ? 1.0 : 0.0;
+    gazeWeight += (targetWeight - gazeWeight) * (1 - Math.exp(-dt * 5.0));
+    const goalGX = (allowGaze && idleMs < 4200) ? targetGazeX : 0.0;
+    const goalGY = (allowGaze && idleMs < 4200) ? targetGazeY : 0.0;
+    const gSmooth = 1 - Math.exp(-dt * 4.2);
+    gazeX += (goalGX - gazeX) * gSmooth;
+    gazeY += (goalGY - gazeY) * gSmooth;
+
+    // Subtle micro-glide of Chonky_Eyes along Chonky's curved front face (only ~2-3px, never distracting!)
+    const eyeDx = gazeX * 0.022 * gazeWeight;
+    const eyeDz = gazeY * 0.013 * gazeWeight;
+    const eyeDy = (eyeDx * eyeDx + eyeDz * eyeDz) * 1.15; // spherical face-curvature hug!
+    for (let i = 0; i < curEyePos.length; i += 3) {
+      gazeEyePos[i]     = curEyePos[i]     + eyeDx;
+      gazeEyePos[i + 1] = curEyePos[i + 1] + eyeDy;
+      gazeEyePos[i + 2] = curEyePos[i + 2] + eyeDz;
+    }
+
+    const camX = Math.sin(yaw) * Math.cos(pitch) * dist;
+    const camY = Math.sin(pitch) * dist + 0.08;
+    const camZ = Math.cos(yaw) * Math.cos(pitch) * dist;
+
+    const proj = mat4Persp(0.58, w / h, 0.1, 30.0);
+    const view = mat4LookAt([camX, camY, camZ], [0, 0.08, 0], [0, 1, 0]);
+    const mvp = mat4Mul(proj, view);
+    const gazeYawRad = gazeX * 0.068 * gazeWeight; // max ±3.9 deg gentle turn!
+    const charModel = buildCharModelMatrix(grabX, grabY, grabTilt, gazeYawRad);
+    const charMVP = (charModel === ID4) ? mvp : mat4Mul(mvp, charModel);
+
+    if (use2D) { render2D(w, h, charMVP); return; }
+
+    if (dirtyBuffers) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyPos); gl.bufferData(gl.ARRAY_BUFFER, curBodyPos, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyNrm); gl.bufferData(gl.ARRAY_BUFFER, curBodyNrm, gl.DYNAMIC_DRAW);
+      dirtyBuffers = false;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufEyePos); gl.bufferData(gl.ARRAY_BUFFER, gazeEyePos, gl.DYNAMIC_DRAW);
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    gl.enable(gl.CULL_FACE);
+    gl.useProgram(res.progBody);
+    gl.uniformMatrix4fv(res.uMVP, false, charMVP);
+    gl.uniformMatrix4fv(res.uModel, false, charModel);
+    gl.uniform3f(res.uCamPos, camX, camY, camZ);
+    gl.uniform1i(res.uMode, shadeMode);
+    gl.uniform1i(res.uStyleType, activeSkin.type);
+    gl.uniform3fv(res.uCol0, activeSkin.cols[0]);
+    gl.uniform3fv(res.uCol1, activeSkin.cols[1]);
+    gl.uniform3fv(res.uCol2, activeSkin.cols[2]);
+    gl.uniform3fv(res.uCol3, activeSkin.cols[3]);
+    gl.uniform2fv(res.uGradDir, activeSkin.dir);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyPos); gl.enableVertexAttribArray(res.locPos); gl.vertexAttribPointer(res.locPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyNrm); gl.enableVertexAttribArray(res.locNrm); gl.vertexAttribPointer(res.locNrm, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyRest); gl.enableVertexAttribArray(res.locRest); gl.vertexAttribPointer(res.locRest, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, res.bufBodyIdx);
+    gl.drawElements(gl.TRIANGLES, bodyIdx.length, gl.UNSIGNED_SHORT, 0);
+    gl.disableVertexAttribArray(res.locPos); gl.disableVertexAttribArray(res.locNrm); gl.disableVertexAttribArray(res.locRest);
+
+    gl.useProgram(res.progSimple);
+    gl.uniformMatrix4fv(res.sMVP, false, mvp);
+    gl.enableVertexAttribArray(res.sPos);
+
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufFloor); gl.vertexAttribPointer(res.sPos, 3, gl.FLOAT, false, 0, 0);
+    gl.uniform4f(res.sCol, 0.45, 0.58, 1.0, 0.0);
+    gl.drawArrays(gl.LINES, 0, floorRingArr.length / 3);
+
+    gl.uniformMatrix4fv(res.sMVP, false, charMVP);
+    if (shadeMode === 2) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBodyPos); gl.vertexAttribPointer(res.sPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, res.bufBodyWire);
+      gl.uniform4f(res.sCol, 0.85, 0.92, 1.0, 0.30);
+      gl.drawElements(gl.LINES, bodyWireIdx.length, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.disable(gl.BLEND);
+
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1.5, -2.0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.bufEyePos); gl.vertexAttribPointer(res.sPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, res.bufEyeIdx);
+    if (darkEyes) gl.uniform4f(res.sCol, 0.11, 0.12, 0.17, 1.0);
+    else gl.uniform4f(res.sCol, 1.0, 0.988, 0.995, 1.0);
+    gl.drawElements(gl.TRIANGLES, eyeIdx.length, gl.UNSIGNED_SHORT, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.disableVertexAttribArray(res.sPos);
+
+    // Draw active 3D Props, Sets & Equipped Wardrobe synced to the current clip frame (opaque pass first, translucent pass second!)
+    const activeProps = evalActiveProps().concat(evalActiveWardrobe(now));
+    if (activeProps.length > 0) {
+      gl.useProgram(res.progProp);
+      gl.uniform3f(res.pCamPos, camX, camY, camZ);
+      gl.uniform1i(res.pMode, shadeMode);
+      gl.enableVertexAttribArray(res.pPos);
+      gl.enableVertexAttribArray(res.pNrm);
+      gl.enableVertexAttribArray(res.pCol);
+      gl.disable(gl.CULL_FACE);
+
+      for (const pass of [0, 1]) {
+        if (pass === 1) {
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+        }
+        for (const ap of activeProps) {
+          const isTrans = ap.alpha < 0.98;
+          if ((pass === 0 && isTrans) || (pass === 1 && !isTrans)) continue;
+          const pm = ap.pm;
+          // Sets (floor strip, wooden bed, den walls) stay grounded; character props & wardrobe follow subtle gaze & pick-up!
+          gl.uniformMatrix4fv(res.pMVP, false, pm.meta.category === "set" ? mvp : charMVP);
+          gl.bindBuffer(gl.ARRAY_BUFFER, res.bufPropPos);
+          gl.bufferData(gl.ARRAY_BUFFER, pm.curPos, gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(res.pPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, res.bufPropNrm);
+          gl.bufferData(gl.ARRAY_BUFFER, pm.curNrm, gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(res.pNrm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, res.bufPropCol);
+          gl.bufferData(gl.ARRAY_BUFFER, pm.col, gl.STATIC_DRAW);
+          gl.vertexAttribPointer(res.pCol, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, res.bufPropIdx);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pm.idx, gl.STATIC_DRAW);
+
+          if (ap.tint) gl.uniform4f(res.pTint, ap.tint[0], ap.tint[1], ap.tint[2], ap.tint[3]);
+          else gl.uniform4f(res.pTint, 0, 0, 0, -1.0);
+          gl.uniform1f(res.pAlpha, ap.alpha);
+          gl.uniform1f(res.pMetal, pm.meta.metallic || 0.0);
+          gl.drawElements(gl.TRIANGLES, pm.idx.length, gl.UNSIGNED_SHORT, 0);
+        }
+        if (pass === 1) {
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+      }
+      gl.disableVertexAttribArray(res.pPos);
+      gl.disableVertexAttribArray(res.pNrm);
+      gl.disableVertexAttribArray(res.pCol);
+    }
+
+    if (showRig) {
+      gl.useProgram(res.progSimple);
+      gl.uniformMatrix4fv(res.sMVP, false, charMVP);
+      gl.enableVertexAttribArray(res.sPos);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const palette = [[0.25,0.95,0.55,0.95],[0.35,0.72,1.0,0.95],[1.0,0.36,0.45,0.95],[1.0,0.85,0.28,0.95]];
+      for (let c = 0; c < 4; c++) {
+        const pts = [];
+        for (let b = 0; b < nBones; b++) {
+          if (curBones[b][6] === c) pts.push(curBones[b][0],curBones[b][1],curBones[b][2],curBones[b][3],curBones[b][4],curBones[b][5]);
+        }
+        if (!pts.length) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, res.bufBones);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW);
+        gl.vertexAttribPointer(res.sPos, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4fv(res.sCol, palette[c]);
+        gl.drawArrays(gl.LINES, 0, pts.length / 3);
+        gl.drawArrays(gl.POINTS, 0, pts.length / 3);
+      }
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+    }
+    gl.disableVertexAttribArray(res.sPos);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// ==================== 2D DESKTOP PET ENGINE (WITH POKE, PET & DRAG PHYSICS!) ====================
+(function () {
+  let initialized = false, manifest = null, fmt = "png";
+  let currentState = "idle_breathe", autoMode = true;
+  let petX = 400, petYOffset = 0, facing = 1, moveSpeed = 0;
+  let stateTimer = null, autoTimer = null, isSeated = false, isSleeping = false;
+  let isDraggingPet = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragOriginX = 0, dragOriginY = 0;
+  let lastDragClientX = 0, dragTilt2D = 0, dragTiltVel2D = 0, dragTiltTarget2D = 0;
+  let shakeEnergy2D = 0, lastDragDir2D = 0, pendingDizzy2D = false;
+  let isFalling = false, fallVy = 0;
+
+  // Subtle 2D Desktop Pet cursor-following gaze
+  let gaze2DEnabled = true, targetGaze2DX = 0, targetGaze2DY = 0, gaze2DX = 0, gaze2DY = 0, gaze2DWeight = 1.0;
+  let lastMove2DT = 0;
+  const GAZE2D_OFF = new Set([
+    "sleep_loop", "sleep_down", "den_sleep", "den_bedtime", "home_nap",
+    "dizzy", "drag_dangle", "fall_loop", "walk", "run", "hide_duck", "empty", "evening_wrap",
+  ]);
+
+  const stage = document.getElementById("desktopStage");
+  const sprite = document.getElementById("petSprite");
+  const btnAuto = document.getElementById("btnAuto");
+  const btnGaze2D = document.getElementById("btnGaze2D");
+  const btnSit = document.getElementById("petBtnSit");
+  const btnSleep = document.getElementById("petBtnSleep");
+  const galleryGrid = document.getElementById("galleryGrid");
+  const fmtBadge = document.getElementById("fmtBadge");
+
+  sprite.style.transformOrigin = "50% 22%";
+
+  window.addEventListener("pointermove", e => {
+    if (activeTab !== "2d") return;
+    const rect = sprite.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.42;
+    targetGaze2DX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.45)));
+    targetGaze2DY = Math.max(-1, Math.min(1, (cy - e.clientY) / (window.innerHeight * 0.45)));
+    lastMove2DT = performance.now();
+  });
+
+  function applyTransform() {
+    sprite.style.left = `${petX - 112}px`;
+    const gLeanX = (gaze2DX * 2.2 * gaze2DWeight).toFixed(2);
+    const gLeanY = (-gaze2DY * 1.1 * gaze2DWeight).toFixed(2);
+    const gRotY  = (gaze2DX * 5.2 * gaze2DWeight * facing).toFixed(2);
+    const gRotX  = (gaze2DY * 2.6 * gaze2DWeight).toFixed(2);
+    const swing  = (dragTilt2D * facing).toFixed(2);
+    sprite.style.transform =
+      `translate3d(${gLeanX}px, ${(-petYOffset + parseFloat(gLeanY)).toFixed(2)}px, 0) ` +
+      `perspective(760px) scaleX(${facing}) rotate(${swing}deg) rotateY(${gRotY}deg) rotateX(${gRotX}deg)`;
+  }
+  function setState(sid, forceReload = true) {
+    currentState = sid;
+    if (activeTab === "2d") globalStatus.textContent = sid;
+    sprite.src = `pet_pack/${sid}.${fmt}${forceReload ? "?v=1" : ""}`;
+    isSeated = (sid === "sit_down" || sid === "sit_idle");
+    isSleeping = (sid === "sleep_down" || sid === "sleep_loop");
+    btnSit.textContent = isSeated ? "Stand Up" : "Sit Down";
+    btnSleep.textContent = isSleeping ? "Wake Up" : "Nap";
+    if (sid === "walk") moveSpeed = 85 * facing;
+    else if (sid === "run") moveSpeed = 165 * facing;
+    else moveSpeed = 0;
+    document.querySelectorAll(".sprite-card").forEach(c => {
+      c.style.borderColor = c.dataset.sid === sid ? "rgba(99,102,241,0.8)" : "rgba(255,255,255,0.08)";
+    });
+  }
+  function clearTimers() {
+    if (stateTimer) { clearTimeout(stateTimer); stateTimer = null; }
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+  function stopAutoIfManual() {
+    if (autoMode) {
+      autoMode = false;
+      btnAuto.textContent = "Auto Pet: OFF";
+      btnAuto.classList.remove("active");
+    }
+    clearTimers();
+  }
+  function triggerAction(sid, fromAuto = false) {
+    if (!fromAuto) stopAutoIfManual();
+    isFalling = false;
+    petYOffset = 0;
+    applyTransform();
+    setState(sid);
+    const info = manifest?.states?.[sid];
+    if (info && !info.loop && info.next) {
+      stateTimer = setTimeout(() => {
+        setState(info.next);
+        if (autoMode) scheduleNextAuto();
+      }, info.duration_ms);
+    }
+  }
+  function triggerJumpArc(fromAuto = false) {
+    if (!fromAuto) stopAutoIfManual();
+    isFalling = false;
+    setState("jump_up");
+    const dJump = manifest?.states?.jump_up?.duration_ms || 467;
+    const dFall = manifest?.states?.fall_loop?.duration_ms || 533;
+    const dLand = manifest?.states?.land_squish?.duration_ms || 533;
+    const startT = performance.now();
+    function animArc(now) {
+      if (isDraggingPet) return;
+      const el = now - startT;
+      if (el < dJump + dFall) {
+        petYOffset = Math.sin(Math.PI * (el / (dJump + dFall))) * 75;
+        applyTransform();
+        requestAnimationFrame(animArc);
+      } else { petYOffset = 0; applyTransform(); }
+    }
+    requestAnimationFrame(animArc);
+    stateTimer = setTimeout(() => {
+      if (isDraggingPet) return;
+      setState("fall_loop");
+      stateTimer = setTimeout(() => {
+        if (isDraggingPet) return;
+        petYOffset = 0; applyTransform();
+        setState("land_squish");
+        stateTimer = setTimeout(() => {
+          setState("idle_breathe");
+          if (autoMode) scheduleNextAuto();
+        }, dLand);
+      }, dFall);
+    }, dJump);
+  }
+  function scheduleNextAuto() {
+    if (!autoMode || activeTab !== "2d" || isDraggingPet || isFalling) return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if (!autoMode || activeTab !== "2d" || isDraggingPet || isFalling) return;
+      if (isSeated) { triggerAction("stand_up", true); return; }
+      if (isSleeping) { triggerAction("wake_stretch", true); return; }
+      const r = Math.random();
+      if (r < 0.22) {
+        facing = (petX < 180) ? 1 : (petX > stage.clientWidth - 180 ? -1 : (Math.random() < 0.5 ? 1 : -1));
+        setState("walk");
+        autoTimer = setTimeout(() => { setState("idle_breathe"); scheduleNextAuto(); }, 1800 + Math.random() * 1400);
+      } else if (r < 0.34) {
+        facing = (petX < 220) ? 1 : (petX > stage.clientWidth - 220 ? -1 : (Math.random() < 0.5 ? 1 : -1));
+        setState("run");
+        autoTimer = setTimeout(() => { setState("idle_breathe"); scheduleNextAuto(); }, 1000 + Math.random() * 900);
+      } else if (r < 0.48) {
+        triggerAction("look_around", true);
+      } else if (r < 0.60) {
+        triggerAction("wave_hello", true);
+      } else if (r < 0.72) {
+        setState("think_idle");
+        autoTimer = setTimeout(() => { setState("idle_breathe"); scheduleNextAuto(); }, 2800);
+      } else if (r < 0.82) {
+        triggerAction("sit_down", true);
+        autoTimer = setTimeout(() => { if (autoMode && isSeated) triggerAction("stand_up", true); }, 3600);
+      } else if (r < 0.91) {
+        triggerAction("sleep_down", true);
+        autoTimer = setTimeout(() => { if (autoMode && isSleeping) triggerAction("wake_stretch", true); }, 4200);
+      } else {
+        triggerJumpArc(true);
+      }
+    }, 1700 + Math.random() * 1900);
+  }
+  function renderGallery() {
+    if (!manifest) return;
+    galleryGrid.innerHTML = "";
+    const entries = Object.entries(manifest.states);
+    const countLbl = document.getElementById("petPackCountLabel");
+    if (countLbl) countLbl.textContent = `Rendered Pack (${entries.length} States)`;
+
+    // Group states by phase (Original Pack first, then Phase 1..7 in order!)
+    const grouped = new Map();
+    for (const [sid, info] of entries) {
+      const grp = info.phase || "Original Core & Interaction Pack";
+      if (!grouped.has(grp)) grouped.set(grp, []);
+      grouped.get(grp).push([sid, info]);
+    }
+    for (const [grpName, items] of grouped.entries()) {
+      const sec = document.createElement("div");
+      sec.className = "space-y-1.5";
+      const hdr = document.createElement("div");
+      hdr.className = "text-[11px] font-medium text-indigo-300/90 pt-1";
+      hdr.textContent = `${grpName} (${items.length})`;
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-2 gap-2";
+      for (const [sid, info] of items) {
+        const card = document.createElement("button");
+        card.dataset.sid = sid;
+        card.className = "sprite-card text-left rounded-xl bg-[var(--surface)] border border-[var(--border)] p-1.5 flex flex-col gap-1 hover:bg-[var(--surface-hover)] transition cursor-pointer";
+        card.onclick = () => triggerAction(sid);
+        card.innerHTML = `
+          <div class="w-full aspect-square rounded-lg bg-alpha flex items-center justify-center overflow-hidden">
+            <img src="pet_pack/${sid}.${fmt}" alt="${info.label}" loading="lazy" class="w-full h-full object-contain" />
+          </div>
+          <div class="w-full flex items-center justify-between text-[10.5px] px-0.5">
+            <span class="font-medium text-slate-200 truncate">${info.label}</span>
+            <span class="text-[var(--muted)] font-mono">${info.frames}f</span>
+          </div>`;
+        grid.appendChild(card);
+      }
+      sec.appendChild(hdr);
+      sec.appendChild(grid);
+      galleryGrid.appendChild(sec);
+    }
+  }
+
+  // Real Interactive Mouse Drag -> Drag Dangle (with pendulum swing & shake-to-dizzy!) -> Gravity Drop -> Land Squish / Dizzy!
+  sprite.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    isDraggingPet = true;
+    dragMoved = false;
+    isFalling = false;
+    pendingDizzy2D = false;
+    shakeEnergy2D = 0;
+    lastDragDir2D = 0;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    lastDragClientX = e.clientX;
+    dragOriginX = petX;
+    dragOriginY = petYOffset;
+    sprite.setPointerCapture(e.pointerId);
+    // If Chonky is dizzy, clicking & picking him up immediately switches to Drag Dangle!
+    if (currentState === "dizzy") {
+      dragMoved = true;
+      clearTimers();
+      setState("drag_dangle");
+      petYOffset = Math.max(petYOffset, 18);
+      applyTransform();
+    }
+  });
+  sprite.addEventListener("pointermove", e => {
+    if (!isDraggingPet) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    const stepDx = e.clientX - lastDragClientX;
+    lastDragClientX = e.clientX;
+    if (!dragMoved && Math.hypot(dx, dy) > 6) {
+      dragMoved = true;
+      clearTimers();
+      setState("drag_dangle");
+    }
+    if (dragMoved) {
+      petX = Math.max(90, Math.min(stage.clientWidth - 90, dragOriginX + dx));
+      petYOffset = Math.max(12, Math.min(stage.clientHeight - 230, dragOriginY - dy));
+      dragTiltTarget2D = Math.max(-22, Math.min(22, -stepDx * 0.95));
+      const dir = Math.abs(stepDx) > 4 ? Math.sign(stepDx) : 0;
+      if (dir !== 0 && lastDragDir2D !== 0 && dir !== lastDragDir2D) {
+        shakeEnergy2D += 0.36 + Math.min(0.35, Math.abs(stepDx) * 0.014);
+      } else if (Math.abs(stepDx) > 18) {
+        shakeEnergy2D += Math.abs(stepDx) * 0.006;
+      }
+      if (dir !== 0) lastDragDir2D = dir;
+      applyTransform();
+    }
+  });
+  function releasePet() {
+    if (!isDraggingPet) return;
+    isDraggingPet = false;
+    dragTiltTarget2D = 0;
+    if (dragMoved) {
+      pendingDizzy2D = (shakeEnergy2D >= 1.0 && !!manifest?.states?.dizzy);
+      if (petYOffset > 12) {
+        isFalling = true;
+        fallVy = 0;
+        setState("fall_loop");
+      } else {
+        petYOffset = 0;
+        applyTransform();
+        if (pendingDizzy2D) {
+          pendingDizzy2D = false;
+          triggerAction("dizzy", autoMode);
+        } else {
+          triggerAction("land_squish", autoMode);
+        }
+      }
+    } else {
+      // Quick click = Poke Squish (or wake up if sleeping/seated!)
+      clearTimers();
+      if (isSleeping) triggerAction("wake_stretch", autoMode);
+      else if (isSeated) triggerAction("stand_up", autoMode);
+      else triggerAction("poke_squish", autoMode);
+    }
+  }
+  sprite.addEventListener("pointerup", releasePet);
+  sprite.addEventListener("pointercancel", releasePet);
+  sprite.addEventListener("dblclick", () => {
+    clearTimers();
+    isFalling = false;
+    petYOffset = 0;
+    applyTransform();
+    setState("pet_happy");
+    stateTimer = setTimeout(() => {
+      setState("idle_breathe");
+      if (autoMode) scheduleNextAuto();
+    }, 2400);
+  });
+
+  document.getElementById("petBtnIdle").onclick  = () => triggerAction("idle_breathe");
+  document.getElementById("petBtnWave").onclick  = () => triggerAction("wave_hello");
+  document.getElementById("petBtnPoke").onclick  = () => triggerAction("poke_squish");
+  document.getElementById("petBtnPet").onclick   = () => triggerAction("pet_happy");
+  document.getElementById("petBtnLook").onclick  = () => triggerAction("look_around");
+  document.getElementById("petBtnThink").onclick = () => triggerAction("think_idle");
+  document.getElementById("petBtnJump").onclick  = () => triggerJumpArc();
+  btnSit.onclick   = () => triggerAction(isSeated ? "stand_up" : "sit_down");
+  btnSleep.onclick = () => triggerAction(isSleeping ? "wake_stretch" : "sleep_down");
+  document.getElementById("petBtnWalk").onclick  = () => triggerAction("walk");
+  document.getElementById("petBtnRun").onclick   = () => triggerAction("run");
+  document.getElementById("petBtnDizzy").onclick = () => triggerAction("dizzy");
+  document.getElementById("petBtnDangle").onclick = () => triggerAction("drag_dangle");
+  if (btnGaze2D) {
+    btnGaze2D.addEventListener("click", () => {
+      gaze2DEnabled = !gaze2DEnabled;
+      btnGaze2D.textContent = gaze2DEnabled ? "Gaze: ON" : "Gaze: OFF";
+      btnGaze2D.classList.toggle("active", gaze2DEnabled);
+      if (!gaze2DEnabled) { targetGaze2DX = 0; targetGaze2DY = 0; }
+    });
+  }
+  document.getElementById("petBtnFlip").onclick  = () => {
+    facing *= -1;
+    if (currentState === "walk") moveSpeed = 85 * facing;
+    else if (currentState === "run") moveSpeed = 165 * facing;
+    applyTransform();
+  };
+  btnAuto.addEventListener("click", () => {
+    autoMode = !autoMode;
+    btnAuto.textContent = autoMode ? "Auto Pet: ON" : "Auto Pet: OFF";
+    btnAuto.classList.toggle("active", autoMode);
+    clearTimers();
+    if (autoMode) { setState("idle_breathe"); scheduleNextAuto(); }
+  });
+  document.querySelectorAll(".fmt-btn").forEach(b => b.addEventListener("click", () => {
+    fmt = b.dataset.fmt;
+    fmtBadge.textContent = fmt.toUpperCase();
+    document.querySelectorAll(".fmt-btn").forEach(x => x.classList.toggle("active", x === b));
+    setState(currentState);
+    renderGallery();
+  }));
+  document.querySelectorAll(".bg-btn").forEach(b => b.addEventListener("click", () => {
+    stage.className = `${b.dataset.bg} relative flex-1 min-h-[400px] overflow-hidden`;
+    document.querySelectorAll(".bg-btn").forEach(x => x.classList.toggle("glass-active", x === b));
+  }));
+
+  let lastTick = performance.now();
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - lastTick) / 1000);
+    lastTick = now;
+    if (activeTab !== "2d") return;
+    if (isDraggingPet) {
+      dragTiltTarget2D *= Math.exp(-dt * 8.0);
+      shakeEnergy2D = Math.max(0, shakeEnergy2D - dt * 0.42);
+    } else {
+      dragTiltTarget2D = 0;
+    }
+    const tiltAcc2D = (dragTiltTarget2D - dragTilt2D) * 90.0 - dragTiltVel2D * 11.0;
+    dragTiltVel2D += tiltAcc2D * dt;
+    dragTilt2D += dragTiltVel2D * dt;
+
+    // Subtle damped 2D cursor gaze lean (relaxes gently after 4.2s idle)
+    const allowG2 = gaze2DEnabled && !isDraggingPet && !isFalling && !GAZE2D_OFF.has(currentState);
+    gaze2DWeight += ((allowG2 ? 1.0 : 0.0) - gaze2DWeight) * (1 - Math.exp(-dt * 5.0));
+    const goal2DX = (allowG2 && (now - lastMove2DT) < 4200) ? targetGaze2DX : 0;
+    const goal2DY = (allowG2 && (now - lastMove2DT) < 4200) ? targetGaze2DY : 0;
+    const g2Smooth = 1 - Math.exp(-dt * 4.2);
+    gaze2DX += (goal2DX - gaze2DX) * g2Smooth;
+    gaze2DY += (goal2DY - gaze2DY) * g2Smooth;
+
+    if (isFalling) {
+      fallVy += 980 * dt;
+      petYOffset -= fallVy * dt;
+      if (petYOffset <= 0) {
+        petYOffset = 0;
+        isFalling = false;
+        applyTransform();
+        if (pendingDizzy2D) {
+          pendingDizzy2D = false;
+          setState("land_squish");
+          const dLand = manifest?.states?.land_squish?.duration_ms || 533;
+          stateTimer = setTimeout(() => triggerAction("dizzy", autoMode), dLand);
+        } else {
+          triggerAction("land_squish", autoMode);
+        }
+      } else {
+        applyTransform();
+      }
+    } else if (!isDraggingPet && moveSpeed !== 0) {
+      petX += moveSpeed * dt;
+      const minX = 120, maxX = Math.max(240, stage.clientWidth - 120);
+      if (petX < minX) { petX = minX; facing = 1; moveSpeed = Math.abs(moveSpeed); }
+      if (petX > maxX) { petX = maxX; facing = -1; moveSpeed = -Math.abs(moveSpeed); }
+      applyTransform();
+    } else {
+      applyTransform();
+    }
+  }
+  requestAnimationFrame(tick);
+
+  window._init2DPet = function () {
+    petX = Math.max(200, stage.clientWidth * 0.5);
+    applyTransform();
+    globalStatus.textContent = currentState;
+    if (!initialized) {
+      initialized = true;
+      fetch("pet_pack/states.json?v=1")
+        .then(r => r.json())
+        .then(data => {
+          manifest = data;
+          renderGallery();
+          const qp = new URLSearchParams(window.location.search);
+          const reqClip = qp.get("clip");
+          if (reqClip && manifest.states[reqClip]) {
+            stopAutoIfManual();
+            setState(reqClip, false);
+            const card = document.querySelector(`.sprite-card[data-sid="${reqClip}"]`);
+            if (card) card.scrollIntoView({ block: "center" });
+          } else {
+            scheduleNextAuto();
+          }
+        })
+        .catch(err => console.error("Failed to load states.json:", err));
+    } else if (autoMode) {
+      scheduleNextAuto();
+    }
+  };
+
+  // URL deep-link support: ?tab=2d&clip=den_hang or ?tab=3d&clip=den_hang
+  window.addEventListener("load", () => {
+    const qp = new URLSearchParams(window.location.search);
+    const tab = qp.get("tab");
+    const clip = qp.get("clip");
+    const fParam = qp.get("f");
+    const normT = fParam !== null ? parseFloat(fParam) : null;
+    if (tab === "2d") {
+      switchTab("2d");
+    } else if (clip) {
+      setTimeout(() => { if (window._select3DClip) window._select3DClip(clip, normT); }, 700);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "research": "I studied HeyClicky, the YC-backed AI buddy that lives in the MacBook notch and next to your cursor, from its installed app copy, changelog, launch film and livestream. I mapped five more overlapping products (Grok bot, Muse, Loyal AI, GPT Dots, Hermes) interaction by interaction, sorting each into learn, twist, later or skip. That led to 22 interactive concepts that build on what works and swap the metaphor for Chonky, Argos's pet.",
+  "concepts": {
+    "concept-den.mp4": "The Den: Chonky moves into the notch. Hover to peek, click for Home, move away and it tucks back.",
+    "concept-strips.mp4": "Live strips: one small notch language for listening, thinking, working, done and needs you.",
+    "concept-point.mp4": "Fetch & point: ask where something is and Chonky runs over and points at it.",
+    "concept-circle.mp4": "Circle to ask: loop anything on screen and Chonky answers in crayon.",
+    "concept-leash.mp4": "The leash: Chonky can drive your Mac, but asks first and lets go when you reach for the mouse.",
+    "concept-paper.mp4": "The Morning Chonky: every morning, three stories, each one something Chonky can do for you.",
+    "concept-move-in.mp4": "Move-in day: onboarding as a story, from moving box to the notch.",
+    "concept-shows-the-work.mp4": "No spinner: Chonky's pose is the status.",
+    "concept-call-chonky.mp4": "Call Chonky: click the notch for a call with captions and a recap.",
+    "concept-memory-garden.mp4": "Memory garden: everything Chonky learns is a note you can keep or weed."
+  },
+  "stills": {
+    "competitors.webp": "Six great products, studied one interaction at a time. Learn from the best, then find the part nobody has made better yet.",
+    "competitors-full.webp": "The full competitor board and what it all adds up to.",
+    "pet-moves.webp": "Pet moves: every feature as a move Chonky does, 87 strips and 542 frames.",
+    "pet-moves.mp4": "All 91 of Chonky's 3D clips, played live.",
+    "dress.webp": "Dressing room: 48 colourways, 91 clips and 99 wardrobe items.",
+    "dress-full.webp": "Dressing room, full page.",
+    "dress.mp4": "Chonky Studio, the 3D dressing room, live.",
+    "home.webp": "The Argos UX lab home."
+  }
+}

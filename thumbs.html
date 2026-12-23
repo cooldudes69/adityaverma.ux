@@ -40,28 +40,28 @@ h2 small{font-size:14px;font-weight:500;color:var(--muted)}
 .play::before{content:"";border-left:14px solid #1b1c28;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
 .st.on .play{transform:scale(0)}
 
-/* ---------- Argos, live scenes (Golu's real animation loops) ---------- */
-.golu{position:absolute;z-index:3;pointer-events:none}
-/* A1: Golu walks onto the real Argos app and says hello */
+/* ---------- Argos, live scenes (Chonky's real animation loops) ---------- */
+.chonky{position:absolute;z-index:3;pointer-events:none}
+/* A1: Chonky walks onto the real Argos app and says hello */
 .a1{background:#cfd6f6}
 .a1 .desk{position:absolute;inset:0;background:radial-gradient(120% 90% at 80% 10%,#f7d7e6 0,rgba(247,215,230,0) 55%),radial-gradient(90% 80% at 10% 100%,#bcd0ff 0,rgba(188,208,255,0) 60%),#d9dcf7}
 .a1 .app{position:absolute;left:36%;top:9%;width:58%;border-radius:10px;box-shadow:0 30px 60px -24px rgba(30,30,90,.55),0 0 0 1px rgba(0,0,0,.1);transition:transform 1.2s var(--ease)}
 .a1.on .app{transform:translate(-2%,-2%) scale(.98)}
-.a1 .golu{width:30%;bottom:-3%;left:0;transform:translateX(-110%)}
+.a1 .chonky{width:30%;bottom:-3%;left:0;transform:translateX(-110%)}
 .a1 .bub{position:absolute;z-index:4;right:9%;bottom:44%;font-size:14px;font-weight:500;color:#fff;background:#1b1c28;padding:9px 14px;border-radius:14px 14px 4px 14px;opacity:0;transform:translateY(8px) scale(.9);transition:all .45s var(--ease)}
 .a1 .bub.in{opacity:1;transform:none}
 .a1 .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(20,20,60,.45))}
-/* A2: Golu on stage, every move in the pack */
+/* A2: Chonky on stage, every move in the pack */
 .a2{background:#14131c}
 .a2 .glow{position:absolute;left:50%;top:58%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,120,200,.35),rgba(80,90,255,.18) 45%,rgba(20,19,28,0) 70%);transition:transform 1.2s var(--ease)}
 .a2.on .glow{transform:translate(-50%,-50%) scale(1.15)}
 .a2 .floor{position:absolute;left:50%;top:84%;width:44%;height:7%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%);z-index:2}
-.a2 .golu{width:46%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.a2 .chonky{width:46%;left:50%;top:50%;transform:translate(-50%,-50%)}
 .a2 .count{position:absolute;right:6%;top:8%;z-index:4;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-/* A3: the real app, pushed in, with Golu in the corner */
+/* A3: the real app, pushed in, with Chonky in the corner */
 .a3 .fill{object-position:0 0;transform-origin:20% 10%}
 .a3.on .fill{transform:scale(1.18)}
-.a3 .golu{width:28%;right:17%;bottom:3%}
+.a3 .chonky{width:28%;right:17%;bottom:3%}
 .a3 .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,12,20,.8))}
 
 .e-logo .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(10,20,80,.35))}
@@ -75,40 +75,40 @@ h2 small{font-size:14px;font-weight:500;color:var(--muted)}
 </header>
 
 <section>
-  <h2>Argos <small>Golu, the pet, animating for real</small></h2>
+  <h2>Argos <small>Chonky, the pet, animating for real</small></h2>
   <div class="grid">
     <div class="card">
       <div class="st a1" data-scene="walk">
         <div class="desk"></div>
         <img class="app" src="case/calfus/ag-overview.webp" alt="">
-        <img class="golu" src="case/calfus/golu/walk.gif" alt="">
+        <img class="chonky" src="case/calfus/pet/walk.gif" alt="">
         <span class="bub">Hi Riya, need a hand?</span>
         <div class="shade"></div>
         <div class="lab"><h3>Argos</h3><p>A pet that lives on your desktop</p></div>
         <span class="play"></span>
       </div>
-      <div class="meta"><b>A1</b><span>Walks on</span><em>Golu walks in over the app and says hi</em></div>
+      <div class="meta"><b>A1</b><span>Walks on</span><em>Chonky walks in over the app and says hi</em></div>
     </div>
     <div class="card">
       <div class="st a2" data-scene="moves">
         <div class="glow"></div><div class="floor"></div>
-        <img class="golu" src="case/calfus/golu/wave_hello.gif" alt="">
+        <img class="chonky" src="case/calfus/pet/wave_hello.gif" alt="">
         <span class="count">01 / 05</span>
         <div class="shade"></div>
         <div class="lab"><h3>Argos</h3><p>Waves hello</p></div>
         <span class="play"></span>
       </div>
-      <div class="meta"><b>A2</b><span>On stage</span><em>Golu runs through its moves, one at a time</em></div>
+      <div class="meta"><b>A2</b><span>On stage</span><em>Chonky runs through its moves, one at a time</em></div>
     </div>
     <div class="card">
       <div class="st a3" data-scene="app">
         <img class="fill" src="case/calfus/ag-overview.webp" alt="">
-        <img class="golu" src="case/calfus/golu/type_mode.gif" alt="">
+        <img class="chonky" src="case/calfus/pet/type_mode.gif" alt="">
         <div class="shade"></div>
         <div class="lab"><h3>Argos</h3><p>Good afternoon, Riya</p></div>
         <span class="play"></span>
       </div>
-      <div class="meta"><b>A3</b><span>App close-up</span><em>The camera pushes into the real app while Golu works</em></div>
+      <div class="meta"><b>A3</b><span>App close-up</span><em>The camera pushes into the real app while Chonky works</em></div>
     </div>
   </div>
 </section>
@@ -199,7 +199,7 @@ h2 small{font-size:14px;font-weight:500;color:var(--muted)}
 
 <script>
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const G = n => 'case/calfus/golu/' + n + '.gif';
+const G = n => 'case/calfus/pet/' + n + '.gif';
 ['walk','wave_hello','type_mode','call_talk','jump_up','notice_aha'].forEach(n => { const i = new Image(); i.src = G(n); });
 
 document.querySelectorAll('.st').forEach(st => {
@@ -207,7 +207,7 @@ document.querySelectorAll('.st').forEach(st => {
   let timers = [];
   const later = (f, ms) => timers.push(setTimeout(f, ms));
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
-  const golu = st.querySelector('.golu'), sub = st.querySelector('.lab p');
+  const chonky = st.querySelector('.chonky'), sub = st.querySelector('.lab p');
   const say = t => { if (!sub) return; sub.classList.add('out'); later(() => { sub.textContent = t; sub.classList.remove('out'); }, 220); };
   const scene = st.dataset.scene, home = sub ? sub.textContent : '';
 
@@ -216,26 +216,26 @@ document.querySelectorAll('.st').forEach(st => {
     if (st.hasAttribute('data-vid') && !reduce) vids.forEach(v => v.play().catch(() => {}));
     if (scene === 'walk') {
       const bub = st.querySelector('.bub');
-      golu.src = G('walk');
-      golu.style.transition = 'none'; golu.style.transform = 'translateX(-110%)'; void golu.offsetWidth;
-      golu.style.transition = 'transform 2.4s linear'; golu.style.transform = 'translateX(205%)';
-      later(() => { golu.src = G('wave_hello'); bub.classList.add('in'); }, 2400);
-      later(() => { golu.src = G('notice_aha'); }, 4200);
+      chonky.src = G('walk');
+      chonky.style.transition = 'none'; chonky.style.transform = 'translateX(-110%)'; void chonky.offsetWidth;
+      chonky.style.transition = 'transform 2.4s linear'; chonky.style.transform = 'translateX(205%)';
+      later(() => { chonky.src = G('wave_hello'); bub.classList.add('in'); }, 2400);
+      later(() => { chonky.src = G('notice_aha'); }, 4200);
     }
     if (scene === 'moves') {
       const M = [['wave_hello','Waves hello'],['type_mode','Types for you'],['call_talk','Joins your call'],['notice_aha','Spots what you missed'],['jump_up','Jumps for joy']], c = st.querySelector('.count');
       let i = 0;
-      const go = () => { i = (i + 1) % M.length; golu.src = G(M[i][0]); say(M[i][1]); c.textContent = '0' + (i + 1) + ' / 05'; later(go, 1900); };
+      const go = () => { i = (i + 1) % M.length; chonky.src = G(M[i][0]); say(M[i][1]); c.textContent = '0' + (i + 1) + ' / 05'; later(go, 1900); };
       later(go, 900);
     }
-    if (scene === 'app') later(() => { golu.src = G('call_talk'); say('On a call, holding your pings'); }, 1400);
+    if (scene === 'app') later(() => { chonky.src = G('call_talk'); say('On a call, holding your pings'); }, 1400);
   };
   const leave = () => {
     st.classList.remove('on'); stop();
     if (st.hasAttribute('data-vid')) vids.forEach(v => v.pause());
-    if (scene === 'walk') { st.querySelector('.bub').classList.remove('in'); golu.style.transition = 'none'; golu.style.transform = 'translateX(-110%)'; golu.src = G('walk'); }
-    if (scene === 'moves') { golu.src = G('wave_hello'); st.querySelector('.count').textContent = '01 / 05'; }
-    if (scene === 'app') golu.src = G('type_mode');
+    if (scene === 'walk') { st.querySelector('.bub').classList.remove('in'); chonky.style.transition = 'none'; chonky.style.transform = 'translateX(-110%)'; chonky.src = G('walk'); }
+    if (scene === 'moves') { chonky.src = G('wave_hello'); st.querySelector('.count').textContent = '01 / 05'; }
+    if (scene === 'app') chonky.src = G('type_mode');
     if (sub) { sub.classList.remove('out'); sub.textContent = home; }
   };
   st.addEventListener('pointerenter', enter);

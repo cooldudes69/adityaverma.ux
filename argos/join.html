@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the waitlist. Argos</title>
+<meta name="description" content="Join the Argos waitlist. A small pet who keeps your goals, to dos and plans in view.">
+<meta name="theme-color" content="#f6f1fd">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+@font-face{font-family:"Inter";src:url(assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;font-optical-sizing:none;-webkit-font-smoothing:antialiased;color:#16161b;overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 48%,#ffffff 0,#fbf8ff 45%,transparent 75%),linear-gradient(160deg,#f3ecff,#fdf1f6 55%,#eef4ff)}
+a{color:inherit}
+:focus-visible{outline:2px solid #7a5cff;outline-offset:3px;border-radius:10px}
+
+/* the pile of everyday to dos around the edges */
+.pile{position:fixed;inset:0;pointer-events:none}
+.card{position:absolute;display:flex;align-items:flex-start;gap:11px;padding:13px 18px 13px 14px;min-width:190px;border-radius:16px;background:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 28px rgba(80,50,140,.12),0 1px 3px rgba(80,50,140,.08);
+  font-size:16px;font-weight:550;letter-spacing:-.01em;white-space:nowrap;
+  transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0;
+  transition:transform 1.1s cubic-bezier(.2,1.1,.3,1),opacity .5s}
+.card.in{opacity:var(--o,1)}
+.card small{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:#9a95a6}
+.card i{flex:none;width:17px;height:17px;margin-top:2px;border-radius:50%;border:2px solid #c9c3d6;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.card i::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.card.done i{background:var(--c,#35c06f);border-color:var(--c,#35c06f)}
+.card.done i::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.card.done b{color:#a9a4b3;text-decoration:line-through;text-decoration-color:#cfc9da}
+.card b{font-weight:inherit;transition:color .3s}
+
+/* the middle */
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;padding:24px}
+.box{width:min(430px,100%);text-align:center;opacity:0;transform:translateY(14px);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.2,1,.3,1)}
+.ready .box{opacity:1;transform:none}
+.pet{width:84px;height:84px;margin:0 auto 14px;display:block;filter:drop-shadow(0 12px 14px rgba(90,40,150,.22))}
+h1{margin:0 0 28px;font-size:30px;line-height:37px;font-weight:650;letter-spacing:-.025em;color:#8a8494;text-wrap:balance}
+h1 span{color:#16161b}
+p.sub{margin:14px 0 26px;font-size:16px;line-height:24px;color:#77727f;font-weight:500}
+form{display:flex;flex-direction:column;gap:10px}
+input{height:48px;border-radius:14px;border:1px solid #e3ddee;background:#fff;padding:0 18px;font:500 16px Inter,sans-serif;color:#16161b;box-shadow:0 1px 2px rgba(80,50,140,.06);transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:#aaa4b6}
+input:focus{outline:none;border-color:#9d84ff;box-shadow:0 0 0 4px rgba(157,132,255,.18)}
+button{height:48px;border:0;border-radius:14px;background:#2a2730;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .15s}
+button:hover{background:#3a3642}button:active{transform:scale(.98)}button:disabled{opacity:.6;cursor:default}
+button img{width:26px;height:26px;margin:-4px 0}
+#msg{min-height:20px;margin:14px 0 0;font-size:12.5px;line-height:19px;color:#a29dab}
+#msg.bad{color:#d8445e}#msg.good{color:#2f9e5e;font-weight:600}
+.fine{margin-top:18px;font-size:12.5px;line-height:19px;color:#a29dab}
+.back{display:inline-block;margin-top:22px;font-size:12.5px;font-weight:500;color:#8a8494;text-underline-offset:3px}
+.home{position:fixed;z-index:3;left:20px;top:16px;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 6px;border-radius:14px;background:#26232c;color:#fff;box-shadow:0 10px 30px rgba(40,20,80,.35),0 2px 6px rgba(40,20,80,.25),inset 0 0 0 1px rgba(255,255,255,.08);font-size:15px;font-weight:650;text-decoration:none;transition:transform .2s}.home:hover{transform:translateY(-1px)}
+.home img{width:36px;height:36px}
+
+/* thank you state */
+.thanks .pet{animation:hop .5s cubic-bezier(.3,1.5,.5,1) 3 alternate}
+@keyframes hop{to{transform:translateY(-14px) scale(1.03,.97)}}
+
+@media (max-width:640px){h1{font-size:26px;line-height:32px}.card{font-size:14px;min-width:150px;padding:10px 14px 10px 11px}.pet{width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="home" href="index.html" aria-label="Argos home"><img src="assets/favicon.png" alt="">Argos</a>
+<div class="pile" id="pile" aria-hidden="true"></div>
+
+<main>
+  <div class="box">
+    <img class="pet" id="pet" src="assets/clips/wave_hello.webp" alt="Chonky waving hello" width="132" height="132">
+    <h1>The cutest way to stay on top of life. <span>Join the waitlist.</span></h1>
+        <form id="wait" novalidate>
+      <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email address</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" aria-describedby="msg" disabled>
+      <button type="submit" disabled style="opacity:.45;cursor:not-allowed">Join the waitlist</button>
+    </form>
+    <p id="msg" aria-live="polite">This is a preview in Aditya’s portfolio, so sign-up is switched off.</p>
+    <a class="back" href="index.html">← Back to Argos</a>
+  </div>
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // everyday things, the kind Chonky keeps an eye on
+  const TODOS = [
+    ['Call Mum', '18:00'],
+    ['Pay the rent', 'Due today'],
+    ['Water the plants', '09:00'],
+    ['Dentist', 'Tue, 10:00'],
+    ['Buy groceries', 'On the way home'],
+    ['Read 20 pages', 'Tonight'],
+    ['Yoga', '07:00'],
+    ['Pick up kids', '15:30'],
+    ['Renew passport', 'This week'],
+    ['Book a haircut', 'Saturday'],
+    ["Sunday lunch at Mum's", 'Sun, 13:00'],
+    ['Walk the dog', '19:00'],
+    ['Bake a cake for Riya', 'Friday'],
+    ['Vet visit for Bruno', '14:30'],
+    ['Laundry', 'Tonight'],
+    ['Plan the Goa trip', 'Next week'],
+    ['Drink 8 glasses of water', 'All day'],
+    ['Call grandma', '11:00'],
+    ['Pharmacy run', '16:00'],
+    ['Movie night', '21:00'],
+    ['Fix the leaky tap', 'Weekend'],
+    ['Pay electricity bill', 'Due in 3 days'],
+    ['Learn 10 Spanish words', 'Daily'],
+    ['Stretch for 5 minutes', 'Every 2 hours'],
+    ['Return the library book', 'Thursday'],
+    ["Send Priya's birthday card", 'Tomorrow'],
+    ['Change the bedsheets', 'Sunday'],
+    ['Book train tickets', 'Before Friday'],
+    ['Meditate', '06:30'],
+    ['Clean out the fridge', 'Tonight'],
+    ['Practise guitar', '20 min'],
+    ['Gym: leg day', '18:30'],
+    ["Order Dad's gift", 'This week'],
+    ['Call the plumber', '10:00'],
+    ['Renew car insurance', 'Due 28 Dec'],
+    ['Meal prep for the week', 'Sunday'],
+    ['Write in journal', 'Before bed'],
+    ['Go to bed by 11', 'Tonight'],
+    ['Pick up dry cleaning', '17:00'],
+    ['Make chai for everyone', '16:00'],
+    ['Get a flu shot', 'This month'],
+    ['Sort old photos', 'Rainy day'],
+    ['Take vitamins', 'With breakfast'],
+    ['Reply to Aunt Meena', 'Today'],
+    ['Repot the money plant', 'Saturday'],
+    ['Cycle to the park', '07:30'],
+    ['Try a new recipe', 'Friday dinner'],
+    ['Charge the power bank', 'Before trip'],
+    ['Donate old clothes', 'This weekend'],
+    ['Pay the maid', '1st of month'],
+    ['Buy a gift for Kabir', 'Before 20th'],
+    ['Study for driving test', '30 min'],
+    ['Watch the sunset', '17:45'],
+    ['Coffee with Ananya', 'Sat, 11:00'],
+    ['Back up phone photos', 'Tonight'],
+    ['Paint the balcony', 'Long weekend'],
+    ['Pay credit card', 'Due Friday'],
+    ['Cancel unused subscription', 'Today'],
+    ['Swimming class', 'Wed, 08:00'],
+    ['Book eye test', 'This week'],
+    ['Call an old friend', 'Anytime'],
+    ['Buy diapers', 'Running low'],
+    ['Parent-teacher meeting', 'Mon, 09:30'],
+    ['Learn to make dosa', 'Sunday'],
+    ['No phone after 10', 'Every night'],
+    ['10k steps', '3,412 so far'],
+    ['Clean the bathroom', 'Saturday'],
+    ['Get the bike serviced', 'Next week'],
+    ['Pack lunch', 'Before 08:00'],
+    ['Pay school fees', 'Due 5 Jan'],
+    ['Bring umbrella', 'Rain at 4'],
+    ['Buy flowers', 'Just because'],
+    ['Finish the puzzle', '512 pieces left'],
+    ['Hang the new frame', 'Living room'],
+    ['Visit Nani', 'Sunday'],
+    ['Iron office shirts', 'Tonight'],
+    ['Defrost chicken', 'Morning'],
+    ['Feed the fish', 'Twice a day'],
+    ['Buy bread and eggs', 'Before 9'],
+    ['Return Amazon parcel', 'By Thursday'],
+    ['Take out the trash', 'Tue & Fri'],
+    ['Wish Rohan happy birthday', 'Midnight'],
+    ['Book doctor follow-up', 'This week'],
+    ['Sleep 8 hours', 'Tonight'],
+    ['Sketch something', '15 min'],
+    ['Clean the keyboard', "It's sticky"],
+    ['Call the bank', 'Before 4'],
+    ['Order new glasses', 'This month'],
+    ['Bring snacks for movie', 'Friday'],
+  ];
+  const COLS = ['#35c06f', '#7a5cff', '#ff8a3d', '#2a96e0', '#f0477a'];
+  const pile = document.getElementById('pile'), cards = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function lay() {
+    pile.innerHTML = ''; cards.length = 0;
+    const W = innerWidth, H = innerHeight, cw = W < 640 ? 170 : 220, ch = W < 640 ? 60 : 70;
+    // keep the middle clear: cards sit in a frame around it, thicker at the top and bottom
+    // a band of little stacks along the edges, like a messy desk: two or three cards per stack, the top one always readable
+    const spots = [], gx = cw * .78, gy = ch * 1.2, stack = (x, y, ax, ay) => { const n = 2 + (Math.random() < .45); for (let k = 0; k < n; k++) spots.push([x + ax * k * rnd(14, 34) + rnd(-26, 26), y + ay * k * rnd(16, 30) + rnd(-10, 10)]); };
+    const nx = Math.max(2, Math.round(W / gx)), ny = Math.max(1, Math.round((H - ch * 1.6) / gy));
+    for (let i = 0; i < nx; i++) { const x = (i + .5) * W / nx - cw / 2; stack(x, -ch * .55, rnd(-1, 1), 1); stack(x + rnd(-20, 20), H - ch * .45, rnd(-1, 1), -1); }
+    if (W >= 640) for (let j = 0; j < ny; j++) { const y = ch * .8 + (j + .5) * (H - ch * 1.6) / ny - ch / 2; stack(-cw * .55, y, 1, rnd(-.6, .6)); stack(W - cw * .45, y + rnd(-14, 14), -1, rnd(-.6, .6)); }
+    const deck = TODOS.slice().sort(() => Math.random() - .5);
+    spots.forEach(([x, y], k) => {
+      const [t, s] = deck[k % deck.length], el = document.createElement('div');
+      const edge = Math.min(x + cw / 2, W - x - cw / 2, y + ch / 2, H - y - ch / 2); // nearer the middle, fainter
+      el.className = 'card' + (Math.random() < .3 ? ' done' : '');
+      el.style.cssText = `--x:${x}px;--y:${y}px;--r:${rnd(-14, 14).toFixed(1)}deg;--c:${COLS[k % COLS.length]};--o:1;left:0;top:0;transition-delay:${reduce ? 0 : (k * 18) % 700}ms`;
+      el.innerHTML = `<i></i><span><b>${t}</b><small>${s}</small></span>`;
+      // they fall in from just outside their spot
+      el.style.transform = `translate(${x + rnd(-40, 40)}px,${y - rnd(60, 140)}px) rotate(${rnd(-30, 30)}deg)`;
+      pile.appendChild(el); cards.push(el);
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => cards.forEach((c) => { c.classList.add('in'); c.style.transform = ''; })));
+  }
+  lay();
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(lay, 200); });
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+
+  // now and then Chonky ticks one off, or a new one comes up
+  if (!reduce) setInterval(() => { const c = cards[Math.floor(Math.random() * cards.length)]; if (c) c.classList.toggle('done'); }, 1400);
+
+  // the pile drifts a little with the pointer
+  if (!reduce) addEventListener('pointermove', (e) => {
+    const dx = (e.clientX / innerWidth - .5) * -14, dy = (e.clientY / innerHeight - .5) * -10;
+    pile.style.transform = `translate(${dx}px,${dy}px)`; pile.style.transition = 'transform .6s cubic-bezier(.2,1,.3,1)';
+  }, { passive: true });
+
+  // the waitlist. TODO for the team: replace this stub with the real endpoint.
+  const submitToWaitlist = (email) => new Promise((res) => setTimeout(res, 900));
+  const form = document.getElementById('wait'), input = document.getElementById('email'), msg = document.getElementById('msg'), btn = form.querySelector('button');
+  const say = (t, k) => { msg.textContent = t; msg.className = k || ''; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); const v = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('That email looks off. Try again?', 'bad'); input.focus(); return; }
+    btn.disabled = true; btn.lastChild.textContent = 'Joining…';
+    try {
+      await submitToWaitlist(v);
+      say("You're on the list. Chonky is thrilled.", 'good'); input.value = '';
+      document.body.classList.add('thanks'); document.getElementById('pet').src = 'assets/clips/pet_happy.webp';
+      cards.forEach((c, k) => setTimeout(() => c.classList.add('done'), reduce ? 0 : k * 25)); // everything gets ticked off
+    } catch { say("That didn't go through. Try again?", 'bad'); }
+    finally { btn.disabled = false; btn.lastChild.textContent = 'Join the waitlist'; }
+  });
+})();
+</script>
+<script>
+// inside the portfolio's overlay: move between pages without adding browser history, so Back always returns to the portfolio
+if (top !== self) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.origin !== location.origin || a.getAttribute('href')[0] === '#') return;
+  e.preventDefault(); location.replace(a.href);
+});
+</script>
+</body>
+</html>

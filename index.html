@@ -177,7 +177,9 @@ p,li,figcaption,blockquote{text-wrap:pretty}
 .proj-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg);opacity:var(--dim,0);pointer-events:none}
 .proj-media{position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#ddd}
 .proj-media img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
-.proj-media:hover img{transform:scale(1.035)}
+.proj-media:hover img,.proj-media:hover .cvl{transform:scale(1.035)}
+/* a silent loop over the still: fades in once it plays */
+.cvl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s var(--ease),transform 1s var(--ease);pointer-events:none}.cvl.on{opacity:1}
 .proj-media .open{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:10px;background:rgba(248,245,242,.9);display:grid;place-items:center;opacity:0;transform:translateY(6px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .proj-media .open svg{width:16px;height:16px}
 .proj-media:hover .open,.proj-media:focus-visible .open{opacity:1;transform:none}
@@ -540,7 +542,7 @@ html.case-open,html.case-open body{overflow:hidden}
 .cs-body.no-toc .cs-toc{display:none}
 .cs-toc{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px}
 .cs-toc p{font-size:12.5px;color:var(--muted);margin-bottom:10px}
-.cs-toc button{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:14px;color:var(--muted);text-align:left;transition:color .25s}
+.cs-toc button{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:14px;color:var(--muted);text-align:left;white-space:nowrap;transition:color .25s}
 .cs-toc button i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;width:18px;color:var(--muted)}
 .cs-toc button::after{content:"";width:6px;height:6px;background:var(--ink);opacity:0;transform:scale(0);transition:opacity .3s,transform .3s var(--ease)}
 .cs-toc button:hover,.cs-toc button.on{color:var(--ink)}
@@ -862,7 +864,7 @@ html.loading,html.loading body{overflow:hidden}
 
 /* moneymitra */
 .cf-env{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 clamp(18px,8%,44px);background:linear-gradient(170deg,#ddf6f1 0%,#bfeee5 100%)}
-/* project thumbnails: real footage or Golu's real animation, comes alive on hover (or when in view on touch screens) */
+/* project thumbnails: real footage or Chonky's real animation, comes alive on hover (or when in view on touch screens) */
 .cth{background:#111;container-type:inline-size}
 .cth-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .cf-tile.cth-on .cth-fill{transform:scale(1.04)}
@@ -875,7 +877,7 @@ html.loading,html.loading body{overflow:hidden}
 .cth-play{position:absolute;right:5%;bottom:9%;z-index:4;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;transition:transform .5s var(--ease)}
 .cth-play::before{content:"";border-left:13px solid #1b1c28;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
 .cf-tile.cth-on .cth-play{transform:scale(0)}
-.cth-golu{background:#14131c}
+.cth-chonky{background:#14131c}
 .cth-glow{position:absolute;left:50%;top:58%;width:min(70%,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,120,200,.35),rgba(80,90,255,.18) 45%,rgba(20,19,28,0) 70%);transition:transform 1.2s var(--ease)}
 .cf-tile.cth-on .cth-glow{transform:translate(-50%,-50%) scale(1.15)}
 .cth-floor{position:absolute;left:50%;top:86%;width:min(30%,260px);height:7%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%);z-index:2}
@@ -1969,6 +1971,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cf-go:hover{box-shadow:0 0 0 2px var(--teal),0 30px 60px -36px rgba(27,28,40,.5)}
 .cf-go>.cf-stage{position:relative}
 .cf-go>.cf-stage::after{content:"View case study \2192";position:absolute;right:5%;bottom:9%;z-index:5;padding:13px 20px;border-radius:999px;background:#fff;color:#1b1c28;font:600 14px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.92);transform-origin:right center;transition:opacity .35s var(--ease),transform .45s var(--ease);pointer-events:none}
+.cf-go[data-pid=aetherion]>.cf-stage::after{content:"Open \2192"}
 .cf-go:hover>.cf-stage::after,.cf-go:focus-visible>.cf-stage::after{opacity:1;transform:none}
 .cf-go[aria-expanded="true"]>.cf-stage::after{opacity:0}
 @media (hover:none){.cf-go>.cf-stage::after{content:"Tap to open \2192";bottom:14px;right:14px;padding:8px 14px;font-size:12.5px;opacity:1;transform:none}}
@@ -2012,6 +2015,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .cfpg .cs-body{padding-top:clamp(20px,3vh,36px);padding-bottom:0}
 .cfpg .cs-content{max-width:none}
 .cfpg .cs-content>:first-child{margin-top:0}
+.cfp-one{max-width:22ch;margin:0;padding-bottom:clamp(24px,6vh,72px);font-size:clamp(28px,4vw,52px);line-height:1.15;font-weight:500;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
 .cfnext{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:clamp(40px,7vh,72px) 0 0;padding-top:24px;border-top:1px solid var(--line)}
 .cfnext a{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .cfnext a small{font-weight:500;color:var(--muted);font-size:13px}
@@ -2176,14 +2180,22 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .mmw{position:relative;margin:16px 0 0;padding:5% 6% 6%;border-radius:20px;background:radial-gradient(90% 90% at 50% 0%,#1b2647 0%,#0B0F14 70%);perspective:1500px}
 .mmw-scr{position:relative;transform-style:preserve-3d}
 .mmw-scr>img{border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 40px 90px -30px rgba(0,0,0,.85)}
-.mmw-hole,.mmw-np{position:absolute;left:11.98%;top:37.11%;width:45.9%;height:49.89%;border-radius:6px}
-.mmw-hole{background:#151515;box-shadow:inset 0 14px 30px rgba(0,0,0,.85);opacity:0;transition:opacity .5s var(--ease)}
-.mmw-np{overflow:hidden;transform-origin:50% 60%;transition:transform 1.3s var(--ease),box-shadow 1.3s var(--ease)}
-.mmw-np img{width:100%;height:100%;object-fit:cover}
+.mmw-hole,.mmw-np,.mmw-sh{position:absolute;left:11.98%;top:37.11%;width:45.9%;height:49.89%;border-radius:6px}
+.mmw-hole{background:#151515;box-shadow:inset 0 14px 30px rgba(0,0,0,.85);opacity:0;transition:opacity 1.2s ease}
+.mmw{--np:12%,-12%,170px;--rx:9deg;--ry:-13deg;--rz:-2.5deg;--px:0;--py:0}
+.mmw-sh{background:#000;filter:blur(38px);opacity:0;transition:transform 2.6s cubic-bezier(.45,.05,.15,1),opacity 1.8s ease .3s}
+.mmw-np{transform-style:preserve-3d;transform-origin:50% 60%;transition:transform 2.6s cubic-bezier(.45,.05,.15,1)}
+.mmw-fl{display:block;width:100%;height:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,0);transition:box-shadow 1.6s ease}
+.mmw-tl{display:block;width:100%;height:100%;transition:transform .9s cubic-bezier(.22,1,.36,1);transform:rotateX(calc(var(--py)*-7deg)) rotateY(calc(var(--px)*9deg))}
+.mmw-np img{width:100%;height:100%;object-fit:cover;border-radius:6px;backface-visibility:hidden}
 .mmw.in .mmw-hole{opacity:1}
-.mmw.in .mmw-np{transform:translate3d(12%,-12%,170px) rotateX(9deg) rotateY(-13deg) rotateZ(-2.5deg);box-shadow:0 70px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
-.mmw.in .mmw-np img{animation:mmfloat 7s ease-in-out 1.4s infinite}
-@keyframes mmfloat{0%,100%{transform:none}50%{transform:translateY(-1.5%) rotate(.6deg)}}
+.mmw.in .mmw-np{transform:translate3d(var(--np)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz))}
+.mmw.in .mmw-sh{opacity:.55;transform:translate3d(15%,12%,20px) scale(.96,.9)}
+.mmw.in .mmw-fl{box-shadow:0 0 0 1px rgba(255,255,255,.08);animation:mmy 8s 1s infinite,mmx 8s 1s infinite,mmsway 11s 1s infinite;animation-composition:add}
+@keyframes mmy{0%,100%{transform:translate3d(0,0,0);animation-timing-function:cubic-bezier(.37,0,.63,1)}50%{transform:translate3d(0,-9%,46px);animation-timing-function:cubic-bezier(.37,0,.63,1)}}
+@keyframes mmx{0%,50%,100%{transform:translateX(0);animation-timing-function:cubic-bezier(.61,1,.88,1)}25%{transform:translateX(3.4%);animation-timing-function:cubic-bezier(.12,0,.39,0)}75%{transform:translateX(-3.4%);animation-timing-function:cubic-bezier(.12,0,.39,0)}}
+@keyframes mmsway{0%,50%,100%{transform:rotateX(0) rotateY(0) rotateZ(0);animation-timing-function:cubic-bezier(.61,1,.88,1)}25%{transform:rotateX(2.6deg) rotateY(7deg) rotateZ(1.1deg);animation-timing-function:cubic-bezier(.12,0,.39,0)}75%{transform:rotateX(-2.2deg) rotateY(-6deg) rotateZ(-1.2deg);animation-timing-function:cubic-bezier(.12,0,.39,0)}}
+.mmw:not(.on) .mmw-fl{animation-play-state:paused}
 .mml-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .mml-tabs button{padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:20px;font-weight:500;color:var(--body);transition:background-color .3s var(--ease),color .3s var(--ease),transform .3s var(--ease)}
 .mml-tabs button:hover{transform:translateY(-2px)}.mml-tabs button:active{transform:translateY(0)}
@@ -2206,13 +2218,13 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
   .mmb{grid-template-columns:1fr}
   .mmj-stage{aspect-ratio:4/3.4}.mmj-node span{display:none}.mmj-card{min-width:140px;max-width:180px;padding:8px 10px 10px}.mmj-node{width:72px;margin-left:-36px;font-size:10px;line-height:14px}.mmj-spr{transform-origin:50% 100%}
   .mmj-pick{grid-template-columns:repeat(3,1fr)}
-  .mmw{padding:6% 5%}.mmw.in .mmw-np{transform:translate3d(6%,-8%,90px) rotateX(7deg) rotateY(-9deg) rotateZ(-2deg)}
+  .mmw{padding:6% 5%}.mmw{--np:6%,-8%,90px;--rx:7deg;--ry:-9deg;--rz:-2deg}
   .mk-zoom{right:10px;bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){
-  .mmx-t,.mmx-after,.mk-in,.mk-s,.mk-s>img,.mmw-np,.mml-scr img{transition:none!important;animation:none!important}
+  .mmx-t,.mmx-after,.mk-in,.mk-s,.mk-s>img,.mmw-np,.mmw-sh,.mmw-fl,.mmw-tl,.mml-scr img{transition:none!important;animation:none!important}
   .mmjs .mk[data-fx] .mk-s{clip-path:none!important;opacity:1!important}.mmjs .mk[data-fx] .mk-s,.mmjs .mk-bs .mk-in:after{animation:none!important}.mmjs .mk[data-fx] .mk-s>img{opacity:1!important;filter:none!important}
-  .mk-bb .mk-s::after,.mmw.in .mmw-np img,.mmj-pick i{animation:none}
+  .mk-bb .mk-s::after,.mmj-pick i{animation:none}
 }
 /* end MoneyMitra panel */
 
@@ -2331,7 +2343,78 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
 .film-snd{z-index:6}
 /* films */
 .evf{width:min(100%,max(560px,calc((100vh - 270px) * 16 / 9)));margin:0 auto}
-.chw{margin-top:20px}.chw-stage .ev-snd{top:auto;bottom:14px;right:14px}.chw-yt,.chw-stage iframe{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}.chw-stage{position:relative;aspect-ratio:16/9;max-width:none;margin:0 auto;border-radius:20px;overflow:hidden;background:#0b0b0f}.chw-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.chw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}.chw-chips button{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer}.chw-chips button[aria-pressed=true]{background:#fff;color:#111}
+.agx{margin-top:clamp(56px,9vh,88px)}
+.agx h4{margin:6px 0 10px;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.agx-k{margin:0;font-size:13px;font-weight:500;color:var(--muted)}
+/* why it was made this way, where it helps, what it gives a UX designer */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0 0;padding-top:20px;border-top:1px solid rgba(27,28,40,.14)}
+.why dt{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.why dt::before{content:"";flex:none;width:6px;height:6px;background:currentColor}
+.why dd{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--body);text-wrap:pretty}
+@media (max-width:720px){.why{grid-template-columns:1fr;gap:16px}.why dd{margin-top:4px}}
+.agx-p{max-width:62ch;margin:0 0 20px;font-size:16px;line-height:1.6;color:var(--body);text-wrap:pretty}
+.agx-cap{margin:12px 0 0;font-size:13px;line-height:20px;color:var(--muted);text-wrap:pretty}
+.agx video{display:block;width:100%;height:100%;object-fit:cover;background:#0b0b0f}
+.agx-board,.agx-wide{display:block;position:relative;border-radius:20px;overflow:hidden;background:#0b0b0f}
+.agx-board img{display:block;width:100%;height:auto;transition:transform .8s var(--ease)}
+.agx-board:hover img{transform:scale(1.012)}.agx-board:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.agx-wide{aspect-ratio:16/9}.agx-wide video{position:absolute;inset:0}.agx-lp{aspect-ratio:16/10}.agx-bl{aspect-ratio:1972/1080}
+/* concepts */
+.agx .agx-nav{margin-bottom:20px}.agx-nav button:disabled{opacity:.35;cursor:default;background:var(--card)}
+.agx-reel{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,calc(50% - 8px));gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.agx-reel::-webkit-scrollbar{display:none}.agx-reel:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:16px}
+.agx-c{min-width:0;margin:0;scroll-snap-align:start}
+.agx-cv{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#0b0b0f}
+.agx-cv video{position:absolute;inset:0;transform:scale(var(--z,1));transform-origin:var(--o,50% 50%)}
+.agx-c figcaption{margin-top:12px;padding-right:16px;font-size:14px;line-height:1.5;color:var(--body);text-wrap:pretty}
+.agx-c b{display:block;font-weight:600;color:var(--ink)}
+/* moves: one player and its buttons on the same black, so the clips have no edges */
+.agx-mv{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border-radius:20px;overflow:hidden;background:#060606;color:#fff}
+.agx-mvs{position:relative;aspect-ratio:1}
+.agx-mv video{position:absolute;inset:0;background:none;opacity:0;mix-blend-mode:lighten;transition:opacity .35s ease;cursor:pointer}.agx-mv video.on{opacity:1}
+.agx-mvs p{position:absolute;left:24px;right:24px;bottom:20px;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;pointer-events:none}
+.agx-mvs b{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.02em}.agx-mvs span{font-size:13px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.agx-mvg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 16px 16px 0}
+.agx-mvg button{position:relative;min-width:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:#17171d;cursor:pointer;transition:background .3s var(--ease),box-shadow .3s var(--ease)}
+.agx-mvg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;transform:scale(1.12);transition:transform .5s var(--ease)}
+.agx-mvg button:hover{background:#22222b}.agx-mvg button:hover img{transform:scale(1.24)}.agx-mvg button:active img{transform:scale(1.06)}
+.agx-mvg button[aria-pressed=true]{background:#2a2a36;box-shadow:inset 0 0 0 2px #fff}
+.agx-mvg button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* wardrobe films */
+.agx-wd .evf-stage{background:#0b0b0f}.agx-wd .ev-snd{top:auto;bottom:14px;right:14px}
+.agx-wd .evf-tabs{display:none}
+.chw-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chw-chips[hidden]{display:none}
+.chw-chips button{padding:8px 14px;border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:14px;line-height:20px;color:var(--body);cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease)}
+.chw-chips button:hover{background:#fff}.chw-chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chw-chips button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* landing page */
+.agx-go video{pointer-events:none}.agx-go .ev-snd{top:auto;bottom:14px;right:14px}.agx-go:hover .ev-snd{background:rgba(10,12,20,.78)}.agx-go:focus-visible{border-radius:20px}
+/* a real page opened on top of a case study: one bar, one way back */
+.site{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:var(--bg);opacity:0;transform:translateY(28px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.site.on{opacity:1;transform:none}
+.site-bar{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--gutter)}
+.site-bar b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+.site-bar a.case-back{width:40px;padding:0;justify-content:center}.site-bar a.case-back:hover svg{transform:translate(1px,-1px)}
+.site-view{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:16px 16px 0 0;background:var(--card)}
+.site-view img{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;animation:site-wait 1.4s var(--ease) infinite alternate}
+.site-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s var(--ease)}
+.site.ready iframe{opacity:1}.site.ready img{animation:none;opacity:0;transition:opacity .5s}
+@keyframes site-wait{to{transform:translateY(-8px)}}
+@media (max-width:700px){.site-bar{height:58px}.site-bar b{display:none}}
+@media (prefers-reduced-motion:reduce){.site,.site-view iframe{transition:none}.site-view img{animation:none}}
+.agx-lp3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.agx-lp3 img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+/* the icon: rows of tries drift slowly behind the final one */
+.agx-ic{position:relative;height:404px;border-radius:20px;overflow:hidden;background:#FBFAF7}
+.agx-ic i{position:absolute;left:0;top:calc(28px + var(--r)*92px);width:3784px;height:72px;background:var(--s) 0 0/1892px 72px repeat-x;animation:agx-ic var(--d) linear infinite paused}
+.agx-ic i:nth-of-type(even){animation-direction:reverse}.agx-ic.on i{animation-play-state:running}
+@keyframes agx-ic{to{transform:translate3d(-1892px,0,0)}}
+.agx-ic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 300px 236px at 50% 50%,#FBFAF7 44%,rgba(251,250,247,.8) 62%,rgba(251,250,247,.12))}
+.agx-ic img{position:absolute;z-index:1;left:50%;top:50%;width:208px;height:208px;margin:-104px 0 0 -104px;filter:drop-shadow(0 22px 30px rgba(255,61,129,.32))}
+@media (max-width:700px){.agx-ic{height:320px}.agx-ic i{top:calc(20px + var(--r)*72px);height:56px;width:2944px;background-size:1472px 56px;animation-name:agx-ic-s}.agx-ic img{width:156px;height:156px;margin:-78px 0 0 -78px}.agx-ic::after{background:radial-gradient(ellipse 180px 176px at 50% 50%,#FBFAF7 44%,rgba(251,250,247,.8) 62%,rgba(251,250,247,.12))}}
+@keyframes agx-ic-s{to{transform:translate3d(-1472px,0,0)}}
+@media (max-width:700px){.agx-reel{grid-auto-columns:84%}.agx-mv{grid-template-columns:1fr}.agx-mvg{gap:6px;padding:0 12px 12px}.agx-mvg button{aspect-ratio:1}.agx-lp3{gap:8px}.agx-lp3 img{border-radius:10px}.agx .agx-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.agx-board img,.agx-mvg img,.agx-mv video{transition:none}}
 .evf-stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0a1440}
 .evf-stage video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
 .evf-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
@@ -2562,7 +2645,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       <article class="proj" id="p-calfus" style="--i:0">
         <div class="proj-card" style="--tint:#d5efe8">
           <a class="proj-media" href="#work/calfus" data-case="calfus" aria-label="Read the Calfus case study">
-            <img src="calfus/cover.jpg?v=2" width="1280" height="960" alt="The Calfus logo on a white card, with a pixel desktop pet and a game controller around it" loading="lazy">
+            <img src="calfus/cover.jpg?v=3" width="1440" height="1080" alt="A mini keyboard on a sunny desk: Argos, Tokenfall, MoneyMitra, Envelope and Aetherion keys, and Chonky standing on a Calfus space bar" loading="lazy">
+            <video class="cvl" data-src="calfus/cover-loop.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             <span class="open" aria-hidden="true">Case study <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
           </a>
           <div class="proj-body">
@@ -2579,7 +2663,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </ul>
             <div class="proj-foot">
               <a class="btn btn-sm" href="#work/calfus" data-case="calfus">Read case study <svg class="arr-r" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-              <span class="note">Full write-up coming soon</span>
+              <span class="note">Includes films and a 3D pet</span>
             </div>
           </div>
         </div>
@@ -2867,7 +2951,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       <p class="cs-intro cs-in" style="--d:240ms">A six-month design internship. The work I’m proudest of is Argos, a desktop pet, and Tokenfall, a game, plus the MoneyMitra flow and the media for our hackathon.</p>
       <div class="cs-actions cs-in" style="--d:300ms"><a class="btn btn-sm" href="mailto:a9ulqop@gmail.com?subject=Your%20work%20at%20Calfus">Ask me about it <i data-ic="r"></i></a></div>
     </div>
-    <div class="cs-media" data-hero><img src="calfus/cover.jpg?v=2" width="1280" height="960" alt="The Calfus logo on a white card, with a pixel desktop pet and a game controller around it"></div>
+    <div class="cs-media" data-hero><img src="calfus/cover.jpg?v=3" width="1440" height="1080" alt="A mini keyboard on a sunny desk: Argos, Tokenfall, MoneyMitra, Envelope and Aetherion keys, and Chonky standing on a Calfus space bar"><video class="cvl" data-src="calfus/cover-loop.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   </header>
   <div class="cs"><dl class="cs-meta cs-in" style="--d:340ms">
     <div><dt>When</dt><dd>July 2026 – Current</dd></div>
@@ -2891,7 +2975,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             <li style="--m:5"><i></i><span>Dec</span></li>
           </ol>
           <div class="cf-lanes" aria-label="Which project ran when">
-            <span class="cf-lane q" style="--a:0;--b:5"><b>Aetherion</b><small>small Figma tasks</small></span>
+            <button type="button" class="cf-lane q" data-lane="Open Aetherion" aria-label="Open Aetherion" style="--a:0;--b:5"><b>Aetherion</b><small>small Figma tasks</small></button>
             <button type="button" class="cf-lane" data-lane="Open MoneyMitra" aria-label="Open MoneyMitra" style="--a:1.5;--b:3.2"><b>MoneyMitra</b><small>brand and app</small></button>
             <button type="button" class="cf-lane hot" data-lane="Open Tokenfall" aria-label="Open Tokenfall" style="--a:3.8;--b:6"><b>Tokenfall</b><small>design language, characters</small></button>
             <button type="button" class="cf-lane hot" data-lane="Open Argos" aria-label="Open Argos" style="--a:4.2;--b:6"><b>Argos</b><small>flows, UI, every pet</small></button>
@@ -2902,8 +2986,8 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
       <section class="cs-sec" data-toc="The projects">
         <h2 class="cs-h rv">What I <span class="m">actually</span> made.</h2>
         <div class="cf-grid">
-          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" data-pid="argos" data-logo="case/calfus/logo-argos.svg" aria-label="Open Argos">
-            <div class="cf-stage cth cth-golu" data-cth="moves" aria-hidden="true"><div class="cth-glow"></div><div class="cth-floor"></div><img class="cth-pet" src="case/calfus/golu/wave_hello.gif" alt=""><span class="cth-count">01 / 05</span><div class="cth-shade"></div><div class="cth-lab"><h4>Argos</h4><p>Waves hello</p></div><span class="cth-play"></span></div>
+          <article class="cf-tile big rv cf-go" style="--k:0" tabindex="0" role="button" aria-expanded="false" data-pid="argos" data-logo="case/calfus/logo-argos.webp" aria-label="Open Argos">
+            <div class="cf-stage cth cth-chonky" data-cth="moves" aria-hidden="true"><div class="cth-glow"></div><div class="cth-floor"></div><img class="cth-pet" src="case/calfus/pet/wave_hello.gif" alt=""><span class="cth-count">01 / 05</span><div class="cth-shade"></div><div class="cth-lab"><h4>Argos</h4><p>Waves hello</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Desktop pet</span><span class="chip">Desktop app</span><span class="chip">Oct – Dec</span></div>
               <h3>Argos</h3>
@@ -2911,7 +2995,7 @@ button.cf-lane{cursor:pointer;text-align:left;font:inherit;font-size:13.5px}butt
             </div>
           
             <div class="cfp" data-panel aria-label="Argos in detail">
-              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-argos.svg" alt="" width="96" height="96"><div><span class="cfp-k">Desktop pet · Oct – Dec</span><h3>Argos</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-argos.webp" alt="" width="96" height="96"><div><span class="cfp-k">Desktop pet · Oct – Dec</span><h3>Argos</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="evf-stage agf"><video src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-day.mp4" playsinline muted loop preload="metadata" poster="case/calfus/chonky-day.jpg" aria-label="Chonky’s day: an Argos pet film"></video><button type="button" class="ev-snd" data-agsnd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button></div>
               <script>(()=>{const s=document.currentScript.previousElementSibling,v=s.querySelector("video"),b=s.querySelector("[data-agsnd]"),t=b.querySelector("span");let on=false,seen=false;
 const show=()=>{const u=!v.muted;b.setAttribute("aria-pressed",u);b.setAttribute("aria-label",u?"Turn sound off":"Turn sound on");t.textContent=u?"Sound on":"Turn on sound"};
@@ -2922,15 +3006,61 @@ v.addEventListener("volumechange",show);
 new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.paused){seen=true;play()}}else{v.pause();on=false;v.muted=true}}),{threshold:.25}).observe(s)})()</script>
               <div class="cfp-row">
                 <div><h5>My part</h5><p>The interns started Argos under our CTO. I designed the flows, made most of the UI and UX calls, built the pet template and drew every pet. The developers built the backend.</p></div>
-                <div><h5>Chonky’s wardrobe</h5><p>Chonky is the 3D pet from the film, rendered in Blender. A camera flies around him while the outfits change on the beat. Turn the sound on, or jump to a look.</p></div>
+                <div><h5>The film</h5><p>One working day with Chonky, my 3D pet, rendered in Blender. He checks in at nine, keeps you company and never gets in the way. Turn the sound on.</p></div>
               </div>
               <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Anyone who spends the whole day at a computer.</p></div><div><span>Where they are</span><p>At their desk, between one task and the next.</p></div><div><span>Before</span><p>A desktop is all windows and work. Nothing on it is there for them.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>A small friend on the screen that keeps them company and never gets in the way.</p></div></div><p class="ux4-src"><b>Based on</b> Our own days at desks, plus feedback from the team as the pets came together. No formal study yet.</p></section>
-              <div class="chw" data-chw><div class="chw-stage"><video src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-wardrobe.mp4" poster="case/calfus/chonky-wardrobe.jpg" muted loop playsinline preload="metadata" aria-label="Chonky’s wardrobe: a camera flies around Chonky as the outfits change"></video><button type="button" class="ev-snd" data-chsnd aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button></div><div class="chw-chips" role="group" aria-label="Jump to a look"><button type="button" data-t="0" aria-pressed="true">Crown</button><button type="button" data-t="4.9" aria-pressed="false">Wizard</button><button type="button" data-t="12.6" aria-pressed="false">Chef</button><button type="button" data-t="19.5" aria-pressed="false">Viking</button><button type="button" data-t="34.9" aria-pressed="false">Bunny</button><button type="button" data-t="50.2" aria-pressed="false">Varsity</button><button type="button" data-t="69.4" aria-pressed="false">Pirate</button><button type="button" data-t="76.9" aria-pressed="false">Santa</button><button type="button" data-t="85.45" aria-pressed="false">Raincoat</button></div></div>
-<script>(()=>{const w=document.currentScript.previousElementSibling,v=w.querySelector("video"),b=w.querySelector("[data-chsnd]"),sp=b.querySelector("span"),bs=[...w.querySelectorAll(".chw-chips button")];let on=false;const show=()=>{const u=!v.muted;b.setAttribute("aria-pressed",u);b.setAttribute("aria-label",u?"Turn sound off":"Turn sound on");sp.textContent=u?"Sound on":"Turn on sound"};const play=()=>{v.muted=!on;const r=v.play();if(r)r.catch(()=>{on=false;v.muted=true;show();v.play().catch(()=>{})});show()};b.addEventListener("click",e=>{e.stopPropagation();on=v.muted;play()});v.addEventListener("click",e=>{e.stopPropagation();v.paused?play():v.pause()});bs.forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();v.currentTime=+x.dataset.t+0.5;play()}));v.addEventListener("timeupdate",()=>{let k=0;bs.forEach((x,j)=>{if(v.currentTime>=+x.dataset.t)k=j});bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===k))});new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)play();else{v.pause();on=false;v.muted=true;show()}}),{threshold:.25}).observe(w)})()</script>
+              <!-- ARGOS SHOWCASE (added 2026-12-23): research, concepts, 3D, wardrobe films, landing page -->
+              <section class="agx" aria-label="Research"><p class="agx-k">Research</p><h4>Six products, taken apart</h4><p class="agx-p">I studied six AI companions, 252 interactions in all, and sorted each one: learn, twist, later or skip. HeyClicky, which lives in the MacBook notch, got the closest look. 22 concepts came out of it.</p>
+                <a class="agx-board" href="case/calfus/argos-lab/competitors-full.webp" target="_blank" rel="noopener"><img src="case/calfus/argos-lab/competitors.webp" width="2560" height="1600" alt="My research board: six products, 252 interactions, sorted into learn, twist, later and skip" loading="lazy" decoding="async"></a><p class="agx-cap">Learn from the best, then find the part nobody has made better yet. Tap to see the full board.</p>
+                <dl class="why"><div><dt>Why one board</dt><dd>252 interactions are too many to hold in your head. Side by side, the patterns and the gaps show up.</dd></div><div><dt>Where it helps</dt><dd>Anyone on the team can open it before a decision and see how others solved the same thing.</dd></div><div><dt>As a UX designer</dt><dd>I start from what already works for people, then look for the part nobody has done well yet.</dd></div></dl></section>
+              <section class="agx" aria-label="Concepts"><div class="ev-hrow"><div><p class="agx-k">Concepts</p><h4>22 concepts, all clickable</h4><p class="agx-p">Each idea became a small working demo, not a static frame. Ten of them:</p></div><div class="ev-nav agx-nav"><button type="button" data-dir="-1" aria-label="Previous concepts">‹</button><button type="button" data-dir="1" aria-label="Next concepts">›</button></div></div>
+                <div class="agx-reel" tabindex="0" role="group" aria-label="Concept demos"><figure class="agx-c"><div class="agx-cv" style="--z:1.7;--o:50% 0%"><video src="case/calfus/argos-lab/concept-den.mp4" poster="case/calfus/argos-lab/concept-den.jpg" muted loop playsinline preload="metadata" data-s="3.4" aria-label="The Den" data-agl></video></div><figcaption><b>The Den</b>Chonky lives in the notch. Hover to peek, click for Home.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:2.2;--o:50% 0%"><video src="case/calfus/argos-lab/concept-strips.mp4" poster="case/calfus/argos-lab/concept-strips.jpg" muted loop playsinline preload="metadata" data-s="1.6" aria-label="Live strips" data-agl></video></div><figcaption><b>Live strips</b>One small language for listening, thinking, working, done and needs you.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.5;--o:24% 4%"><video src="case/calfus/argos-lab/concept-point.mp4" poster="case/calfus/argos-lab/concept-point.jpg" muted loop playsinline preload="metadata" data-s="4.4" aria-label="Fetch and point" data-agl></video></div><figcaption><b>Fetch and point</b>Ask where something is. He runs over and points at it.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.25;--o:40% 40%"><video src="case/calfus/argos-lab/concept-circle.mp4" poster="case/calfus/argos-lab/concept-circle.jpg" muted loop playsinline preload="metadata" data-s="3.0" aria-label="Circle to ask" data-agl></video></div><figcaption><b>Circle to ask</b>Loop anything on screen and he answers in crayon.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.45;--o:52% 0%"><video src="case/calfus/argos-lab/concept-leash.mp4" poster="case/calfus/argos-lab/concept-leash.jpg" muted loop playsinline preload="metadata" data-s="4.6" aria-label="The leash" data-agl></video></div><figcaption><b>The leash</b>He can drive your Mac, but asks first and lets go when you reach for the mouse.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.1;--o:60% 40%"><video src="case/calfus/argos-lab/concept-paper.mp4" poster="case/calfus/argos-lab/concept-paper.jpg" muted loop playsinline preload="metadata" data-s="4.8" aria-label="The Morning Chonky" data-agl></video></div><figcaption><b>The Morning Chonky</b>Three stories every morning, each one something he can do for you.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.8;--o:52% 78%"><video src="case/calfus/argos-lab/concept-move-in.mp4" poster="case/calfus/argos-lab/concept-move-in.jpg" muted loop playsinline preload="metadata" data-s="4.6" aria-label="Move-in day" data-agl></video></div><figcaption><b>Move-in day</b>Onboarding as a story, from moving box to notch.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.3;--o:36% 60%"><video src="case/calfus/argos-lab/concept-shows-the-work.mp4" poster="case/calfus/argos-lab/concept-shows-the-work.jpg" muted loop playsinline preload="metadata" data-s="1.0" aria-label="No spinner" data-agl></video></div><figcaption><b>No spinner</b>His pose is the status.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.5;--o:50% 0%"><video src="case/calfus/argos-lab/concept-call-chonky.mp4" poster="case/calfus/argos-lab/concept-call-chonky.jpg" muted loop playsinline preload="metadata" data-s="3.4" aria-label="Call Chonky" data-agl></video></div><figcaption><b>Call Chonky</b>Click the notch for a call, with captions and a recap.</figcaption></figure><figure class="agx-c"><div class="agx-cv" style="--z:1.12;--o:50% 60%"><video src="case/calfus/argos-lab/concept-memory-garden.mp4" poster="case/calfus/argos-lab/concept-memory-garden.jpg" muted loop playsinline preload="metadata" data-s="3.6" aria-label="Memory garden" data-agl></video></div><figcaption><b>Memory garden</b>Everything he learns is a note you can keep or weed.</figcaption></figure></div>
+                <dl class="why"><div><dt>Why clickable</dt><dd>A pet lives in timing, hovers and reactions. A still picture can’t show any of that.</dd></div><div><dt>Where it helps</dt><dd>The team can feel an idea before building it, and developers can see exactly how it should behave.</dd></div><div><dt>As a UX designer</dt><dd>Weak ideas show themselves early, while they are still cheap to drop.</dd></div></dl></section>
+              <section class="agx" aria-label="Chonky in 3D"><p class="agx-k">Chonky in 3D</p><h4>From sketch to Blender</h4><p class="agx-p">I designed Chonky and directed his 3D build in Blender, using AI to script the model, rig, moves and wardrobe.</p>
+                <div class="agx-wide agx-bl"><video src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-blender.mp4" poster="case/calfus/chonky-blender.jpg" muted loop playsinline preload="metadata" aria-label="Chonky open in Blender: viewport, wardrobe and rig" data-agl></video></div>
+                <div class="agx-mv"><div class="agx-mvs"><video class="on" muted playsinline preload="metadata" poster="case/calfus/chonky-moves/wave_hello.jpg" src="case/calfus/chonky-moves/wave_hello.mp4" aria-label="Wave hello"></video><video muted playsinline preload="none" aria-hidden="true"></video><p><b>Wave hello</b><span>1 / 16</span></p></div><div class="agx-mvg" role="group" aria-label="Pick a move"><button type="button" data-m="wave_hello" aria-pressed="true" aria-label="Wave hello"><img src="case/calfus/chonky-moves/wave_hello.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="box_climb_out" aria-pressed="false" aria-label="Move-in day"><img src="case/calfus/chonky-moves/box_climb_out.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="den_sleep" aria-pressed="false" aria-label="Bedtime in the den"><img src="case/calfus/chonky-moves/den_sleep.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="guard_post" aria-pressed="false" aria-label="On guard"><img src="case/calfus/chonky-moves/guard_post.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="leash_walk" aria-pressed="false" aria-label="Leash walk"><img src="case/calfus/chonky-moves/leash_walk.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="run" aria-pressed="false" aria-label="Run"><img src="case/calfus/chonky-moves/run.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="jump_up" aria-pressed="false" aria-label="Jump"><img src="case/calfus/chonky-moves/jump_up.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="dizzy" aria-pressed="false" aria-label="Dizzy"><img src="case/calfus/chonky-moves/dizzy.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="call_talk" aria-pressed="false" aria-label="On a call"><img src="case/calfus/chonky-moves/call_talk.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="letter_bring" aria-pressed="false" aria-label="Brings a letter"><img src="case/calfus/chonky-moves/letter_bring.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="water_plant" aria-pressed="false" aria-label="Waters the plant"><img src="case/calfus/chonky-moves/water_plant.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="fetch_leap" aria-pressed="false" aria-label="Fetch leap"><img src="case/calfus/chonky-moves/fetch_leap.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="pet_happy" aria-pressed="false" aria-label="Happy pet"><img src="case/calfus/chonky-moves/pet_happy.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="offer_paw" aria-pressed="false" aria-label="Offers a paw"><img src="case/calfus/chonky-moves/offer_paw.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="notice_aha" aria-pressed="false" aria-label="Aha!"><img src="case/calfus/chonky-moves/notice_aha.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button><button type="button" data-m="dig_bury" aria-pressed="false" aria-label="Dig and bury"><img src="case/calfus/chonky-moves/dig_bury.jpg" width="480" height="480" alt="" loading="lazy" decoding="async"></button></div></div><p class="agx-cap">Every feature is a move Chonky does. 16 of his 91 clips, pick one.</p>
+                <dl class="why"><div><dt>Why 3D</dt><dd>One model gives every angle, pose and outfit. Drawn in 2D, each of those would be a new picture.</dd></div><div><dt>Where it helps</dt><dd>At launch, the same Chonky can star in films, the landing page, posts and stickers, and always look like himself.</dd></div><div><dt>As a UX designer</dt><dd>His pose is the status. In 3D I can design listening, thinking and done as movement, so nobody has to read a label.</dd></div></dl></section>
+              <section class="agx" aria-label="Chonky’s wardrobe"><p class="agx-k">Chonky’s wardrobe</p><h4>Dressed for everything</h4><p class="agx-p">Eighteen outfits, one song. Chonky jumps into a new look on the beat and ends up in golden armour. Turn the sound on.</p>
+                <div class="agx-wd"><div class="evf-stage"><video src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-stopmo.mp4" poster="case/calfus/chonky-stopmo.jpg" muted loop playsinline preload="metadata" aria-label="Chonky’s wardrobe, on the beat"></video><button type="button" class="ev-snd" aria-pressed="false" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Turn on sound</span></button></div><div class="evf-tabs" role="group" aria-label="Films"><button type="button" class="evf-t" data-src="https://cooldudes69.github.io/portfolio-media/calfus/chonky-stopmo.mp4" data-poster="case/calfus/chonky-stopmo.jpg" data-looks="[[&quot;Hoodie&quot;, 3.84], [&quot;Raincoat&quot;, 5.76], [&quot;Strawberry&quot;, 7.68], [&quot;Tuxedo&quot;, 9.6], [&quot;Dino&quot;, 11.52], [&quot;Overalls&quot;, 13.44], [&quot;Sailor&quot;, 15.36], [&quot;Wizard&quot;, 17.28], [&quot;Chef&quot;, 19.2], [&quot;Bee&quot;, 21.12], [&quot;Pirate&quot;, 23.04], [&quot;Pajamas&quot;, 24.96], [&quot;Astronaut&quot;, 26.88], [&quot;Sweater&quot;, 28.8], [&quot;Varsity&quot;, 30.24], [&quot;Kimono&quot;, 31.68], [&quot;Superhero&quot;, 33.12], [&quot;Golden knight&quot;, 35.3]]" aria-pressed="true"><img src="case/calfus/chonky-stopmo.jpg" width="1920" height="1080" alt="" loading="lazy"><span><b>On the beat</b><small>0:43</small></span><i></i></button></div><div class="chw-chips" role="group" aria-label="Jump to a look"></div></div>
+                <dl class="why"><div><dt>Why on the beat</dt><dd>A list of eighteen outfits is dull. Cut to music, they all fit in 43 seconds and stay fun to watch.</dd></div><div><dt>Where it helps</dt><dd>As a launch teaser, as one short clip per outfit, or as a preview inside the wardrobe itself.</dd></div><div><dt>As a UX designer</dt><dd>Dressing him up makes the pet yours, and seeing an outfit on him beats reading its name.</dd></div></dl></section>
+              <section class="agx" aria-label="Landing page"><p class="agx-k">Landing page</p><h4>One scroll, one day</h4><p class="agx-p">The Argos site follows a day with Chonky. The sky moves from sunrise to noon to northern lights while he shows what he can do. Open it and scroll through the day yourself.</p>
+                <a class="agx-wide agx-lp agx-go" href="argos/" data-site="argos/index.html" data-title="Argos landing page"><video src="https://cooldudes69.github.io/portfolio-media/calfus/argos-landing-visit.mp4" poster="case/calfus/argos-landing-visit.jpg" muted loop playsinline preload="metadata" aria-label="A visit to the Argos landing page, top to bottom" data-agl></video><span class="ev-snd">Open the page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+                <div class="agx-lp3"><img src="case/calfus/argos-landing-1.webp" width="1200" height="750" alt="Midday: Chonky’s own settings, from voice to wardrobe, on a phone under a rainbow" loading="lazy" decoding="async"><img src="case/calfus/argos-landing-2.webp" width="1200" height="750" alt="Afternoon: a reminder drops out of the notch, over the calendar" loading="lazy" decoding="async"><img src="case/calfus/argos-landing-3.webp" width="1200" height="750" alt="Night: Chonky waves from the laptop’s notch under northern lights" loading="lazy" decoding="async"></div>
+                <dl class="why"><div><dt>Why one day</dt><dd>A list of features says what he does. A day shows when you would want him around.</dd></div><div><dt>Where it helps</dt><dd>At launch, every post, film and shared link can lead here, and one scroll tells the whole story.</dd></div><div><dt>As a UX designer</dt><dd>It’s practice in pacing: one idea per screen, each one a reason to keep scrolling.</dd></div></dl></section>
+              <section class="agx" aria-label="The icon"><p class="agx-k">The icon</p><h4>About 400 tries, one icon</h4><p class="agx-p">Big words, small words, only the eyes, Chonky hanging from the notch. I put every try on one page to compare them, then tuned the last one in a small colour mixer: gradient, fade, letters and smile.</p>
+                <div class="agx-ic" role="img" aria-label="Rows of Argos icon tries drift past behind the final one: a happy Chonky under his name on a sunrise"><i style="--r:0;--d:96s;--s:url(case/calfus/argos-icons-1.webp)"></i><i style="--r:1;--d:112s;--s:url(case/calfus/argos-icons-2.webp)"></i><i style="--r:2;--d:104s;--s:url(case/calfus/argos-icons-3.webp)"></i><i style="--r:3;--d:120s;--s:url(case/calfus/argos-icons-4.webp)"></i><img src="case/calfus/argos-icon.webp" width="480" height="480" alt="" decoding="async"></div><p class="agx-cap">Some of the tries, and the one that won.</p>
+                <dl class="why"><div><dt>Why so many tries</dt><dd>An icon is seen small, next to dozens of others. Side by side, you see which one still reads.</dd></div><div><dt>Where it helps</dt><dd>In the dock, the browser tab, the download page and every launch post.</dd></div><div><dt>As a UX designer</dt><dd>It trains the eye for recognition: can someone find it at a glance?</dd></div></dl></section>
+<script>(()=>{const s=document.currentScript.parentElement,$=q=>s.querySelector(q),$$=q=>[...s.querySelectorAll(q)],rd=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const go=v=>{const r=v.play();if(r)r.catch(()=>{})};
+// silent clips play while they are on screen; a clip can start at the moment its poster shows
+const vs=$$("video[data-agl]"),io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(e.isIntersecting){if(!rd)go(v)}else v.pause()}),{threshold:.3});
+vs.forEach(v=>{v.addEventListener("click",e=>{e.stopPropagation();if(rd)v.paused?go(v):v.pause()});if(v.dataset.s)v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.s},{once:true});io.observe(v.parentElement)});
+// the icon wall drifts only while it is on screen
+const ic=$(".agx-ic");new IntersectionObserver(es=>es.forEach(e=>ic.classList.toggle("on",e.isIntersecting&&!rd)),{threshold:.1}).observe(ic);
+// concept reel: arrows move by whole cards
+const reel=$(".agx-reel"),nav=[...$(".agx-nav").children],upd=()=>{nav[0].disabled=reel.scrollLeft<8;nav[1].disabled=reel.scrollLeft>reel.scrollWidth-reel.clientWidth-8};
+nav.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=reel.firstElementChild.getBoundingClientRect().width+16;reel.scrollBy({left:+b.dataset.dir*c*Math.max(1,Math.round(reel.clientWidth/c)),behavior:rd?"auto":"smooth"})}));reel.addEventListener("scroll",upd,{passive:true});new ResizeObserver(upd).observe(reel);
+// moves: one player, sixteen buttons; it walks through them by itself until somebody picks one
+const mv=$(".agx-mv"),pl=[...mv.querySelectorAll("video")],mb=[...mv.querySelectorAll("button")],ml=mv.querySelector("b"),mn=mv.querySelector("p span");let a=0,k=0,n=0,held=rd,vis=false;
+const show=(x,pick)=>{k=x;n=0;if(pick)held=true;const b=mb[x],o=pl[a],v=pl[a=1-a],f="case/calfus/chonky-moves/"+b.dataset.m;v.poster=f+".jpg";v.src=f+".mp4";
+const sw=()=>{o.classList.remove("on");o.setAttribute("aria-hidden","true");v.classList.add("on");v.removeAttribute("aria-hidden");v.setAttribute("aria-label",b.getAttribute("aria-label"));setTimeout(()=>{if(!o.classList.contains("on"))o.pause()},400)};v.addEventListener("loadeddata",()=>{if(v===pl[a])sw()},{once:true});v.load();
+ml.textContent=b.getAttribute("aria-label");mn.textContent=(x+1)+" / "+mb.length;mb.forEach((y,j)=>y.setAttribute("aria-pressed",j===x));if(vis&&(!rd||pick))go(v)};
+pl.forEach(v=>{v.addEventListener("ended",()=>{if(v!==pl[a])return;n++;if(!held&&n>=2)show((k+1)%mb.length);else{v.currentTime=0;go(v)}});v.addEventListener("click",e=>{e.stopPropagation();v.paused?go(v):v.pause()})});
+mb.forEach((b,x)=>b.addEventListener("click",e=>{e.stopPropagation();show(x,true)}));
+new IntersectionObserver(es=>es.forEach(e=>{vis=e.isIntersecting;if(vis){if(!rd)go(pl[a])}else pl.forEach(v=>v.pause())}),{threshold:.3}).observe(mv);
+// wardrobe: the outfit film, with a button for every look
+const wd=$(".agx-wd"),v=wd.querySelector("video"),sb=wd.querySelector(".ev-snd"),st=sb.querySelector("span"),ts=[...wd.querySelectorAll(".evf-t")],ch=wd.querySelector(".chw-chips");let on=false,cs=[],cur=ts[0],stop=rd;
+const lab=()=>{const u=!v.muted;sb.setAttribute("aria-pressed",u);sb.setAttribute("aria-label",u?"Turn sound off":"Turn sound on");st.textContent=u?"Sound on":"Turn on sound"};
+const play=()=>{v.muted=!on;const r=v.play();if(r)r.catch(()=>{on=false;v.muted=true;lab();v.play().catch(()=>{})});lab()};
+const looks=()=>{ch.textContent="";cs=JSON.parse(cur.dataset.looks).map(([t,at])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.t=at;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();v.currentTime=at+.3;stop=false;play()});ch.appendChild(b);return b});ch.hidden=!cs.length};
+ts.forEach(t=>t.addEventListener("click",e=>{e.stopPropagation();stop=false;if(t!==cur){cur=t;ts.forEach(x=>{x.setAttribute("aria-pressed",x===t);x.style.setProperty("--p",0)});v.poster=t.dataset.poster;v.src=t.dataset.src;v.setAttribute("aria-label","Chonky’s wardrobe, "+t.querySelector("b").textContent.toLowerCase());looks()}play()}));
+sb.addEventListener("click",e=>{e.stopPropagation();on=v.muted;stop=false;play()});v.addEventListener("click",e=>{e.stopPropagation();if(v.paused){stop=false;play()}else{stop=true;v.pause()}});
+v.addEventListener("timeupdate",()=>{const t=v.currentTime;cur.style.setProperty("--p",v.duration?t/v.duration:0);let q=-1;cs.forEach((b,x)=>{if(t>=+b.dataset.t)q=x});cs.forEach((b,x)=>b.setAttribute("aria-pressed",x===q))});
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!stop)play()}else{v.pause();on=false;v.muted=true;lab()}}),{threshold:.25}).observe(wd);looks()})()</script>
 
             </div>
           </article>
-          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" data-pid="tokenfall" data-logo="case/calfus/logo-tokenfall.svg" aria-label="Open Tokenfall">
+          <article class="cf-tile rv cf-go" style="--k:1" tabindex="0" role="button" aria-expanded="false" data-pid="tokenfall" data-logo="case/calfus/logo-tokenfall.webp" aria-label="Open Tokenfall">
             <div class="cf-stage cth" data-cth="vid" aria-hidden="true"><video class="cth-fill" src="case/calfus/thumb-aerial.mp4" poster="case/calfus/thumb-aerial.jpg" muted loop playsinline preload="none"></video><div class="cth-shade"></div><div class="cth-lab"><h4>Tokenfall</h4><p>A whole village you can walk through</p></div><span class="cth-play"></span></div>
             <div class="cf-body">
               <div class="cf-tags"><span class="chip">Game</span><span class="chip">Nov – Dec</span></div>
@@ -2939,7 +3069,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
             </div>
           
             <div class="cfp" data-panel aria-label="Tokenfall in detail">
-              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-tokenfall.svg" alt="" width="96" height="96"><div><span class="cfp-k">Game · Nov – Dec</span><h3>Tokenfall</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-tokenfall.webp" alt="" width="96" height="96"><div><span class="cfp-k">Game · Nov – Dec</span><h3>Tokenfall</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
               <div class="tfr" data-tfr data-sound>
                 <video poster="case/calfus/tf-film-poster.jpg" muted loop playsinline preload="metadata" aria-label="A tour of Tokenfall, played in the real game"><source src="https://cooldudes69.github.io/portfolio-media/calfus/tf-film-av1.mp4?v=2" type='video/mp4; codecs="av01.0.09M.10"'><source src="https://cooldudes69.github.io/portfolio-media/calfus/tf-film-hevc.mp4?v=2" type='video/mp4; codecs="hvc1.1.6.L123.B0"'><source src="https://cooldudes69.github.io/portfolio-media/calfus/tf-film.mp4?v=2" type="video/mp4"></video>
                 <div class="tfr-cap"><b></b><span></span></div>
@@ -2959,12 +3089,14 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <div><h5>My part</h5><p>Built with two developers, as equals. They handled most of the code. I set the design language, drew the characters, polished the UI and added the small jittery details. We built the world together.</p></div>
                 <div><h5>How this was made</h5><p>Every frame is the real game at its highest settings, rendered one frame at a time at 60fps while a script flies the camera and walks the characters through each place. Nothing in the film is a mockup.</p></div>
               </div>
-              <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Players who want a world to wander, not just a level to clear.</p></div><div><span>Where they are</span><p>Inside the game, walking from the lobby through Pune, the airport and the offices.</p></div><div><span>Before</span><p>A game world can look right and still feel empty and still.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>A village that feels alive: small jittery details, characters with personality, places worth stopping in.</p></div></div><p class="ux4-src"><b>Based on</b> Playtesting inside our 3-person team.</p></section>
+              <dl class="why"><div><dt>Why frame by frame</dt><dd>A screen recording can stutter. Rendered one frame at a time, the real game looks as good as it can.</dd></div><div><dt>Where it helps</dt><dd>As a trailer for a store page, a launch post or the opening of a pitch.</dd></div><div><dt>As a UX designer</dt><dd>Flying through the world shows what a flat screen hides: where the eye goes, and which corners feel empty.</dd></div></dl>
+                <section class="ux4 ux4-in" aria-label="The user and the experience"><p class="ux4-k">The person behind it</p><div class="ux4-g"><div><span>Who</span><p>Players who want a world to wander, not just a level to clear.</p></div><div><span>Where they are</span><p>Inside the game, walking from the lobby through Pune, the airport and the offices.</p></div><div><span>Before</span><p>A game world can look right and still feel empty and still.</p></div><div class="ux4-out"><span>The experience we wanted</span><p>A village that feels alive: small jittery details, characters with personality, places worth stopping in.</p></div></div><p class="ux4-src"><b>Based on</b> Playtesting inside our 3-person team.</p></section>
               <div class="tf-brand">
                 <h5 class="cfp-sub">The brand</h5>
                 <p class="tf-lede">Tokenfall had no brand of its own, so I made this board for the case study. The logo and colours come from the game: the sky of the loading screen, the cream panels, and the orange and magenta of the sticker logo. Every picture is a frame from the film above.</p>
-                <figure class="mm-board tf-board"><img src="case/calfus/tf-board.webp" srcset="case/calfus/tf-board-1200.webp 1200w, case/calfus/tf-board.webp 2400w" sizes="(max-width:960px) 100vw, 920px" width="2400" height="2092" alt="The Tokenfall brand board, six tiles. A giant letter T filled with the village seen from above, with the word Tokenfall across it. The app icon with a 12 badge floating over the lobby at sunset. A profile card with the TOKEN FALL sticker logo and the line: a village you can walk through, about using AI well at work. Interface shapes in cocoa, sky and cream. The five colours as curved bands: Sky, Cream, Token Orange, Fall Magenta and Cocoa. The bottom of a phone with the village as wallpaper and the app in the dock." loading="lazy"></figure>
+                <figure class="mm-board tf-board"><img src="case/calfus/tf-board.webp?v=3" srcset="case/calfus/tf-board-1200.webp?v=3 1200w, case/calfus/tf-board.webp?v=3 2400w" sizes="(max-width:960px) 100vw, 920px" width="2400" height="2092" alt="The Tokenfall brand board, six tiles. A giant letter T filled with the village seen from above, with the word Tokenfall across it. The app icon with a 12 badge floating over the lobby at sunset. A profile card with the TOKEN FALL sticker logo and the line: a village you can walk through, about using AI well at work. Interface shapes in cocoa, sky and cream. The five colours as curved bands: Sky, Cream, Token Orange, Fall Magenta and Cocoa. The bottom of a phone with the village as wallpaper and the app in the dock, next to Camera, Photos and Instagram." loading="lazy"></figure>
                 <p class="mm-note">The profile card and the phone are mockups, not real accounts or releases.</p>
+                <dl class="why"><div><dt>Why from the game</dt><dd>The sky, the panels and the sticker logo were already there. The board turns them into rules.</dd></div><div><dt>Where it helps</dt><dd>App icon, profile picture, store page and posts can all follow one board and look like one game.</dd></div><div><dt>As a UX designer</dt><dd>Here I went from a product to a brand. In MoneyMitra I went from a brand to a product. A designer needs both.</dd></div></dl>
               </div>
               <p class="cfp-credit">Film music: “Fantasy Worlds: Enchanted Garden” by Vadim Makes Sound.</p>
             </div>
@@ -3026,6 +3158,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
               </div>
               <figure class="mm-board"><img src="case/mm/board.webp?v=2" srcset="case/mm/board-1200.webp?v=2 1200w, case/mm/board.webp?v=2 2355w" sizes="(max-width:960px) 100vw, 920px" width="2355" height="3117" alt="The MoneyMitra brand board. On Ink Navy: the logo on a lime-to-blue gradient, a woman laughing at her phone, the app icon on a phone's home screen, a hand holding the Money screen, two friends against a blue sky, and the four colours. On Signal Blue: a billboard of two friends at a phone with the line Understand your money, make your next move; a claw lifting a MoneyMitra card over a pile of lime M shapes; a model in a neon jacket; a phone and a lime card; three navy cards on lime; and a bus shelter poster that reads Filing, in 6 steps." loading="lazy"></figure>
               <p class="mm-note">The brand board. Photos from Unsplash, cards and phones rendered in 3D, all made for this case study.</p>
+                <dl class="why"><div><dt>Why the brand first</dt><dd>People hand a money app their payslips. It has to look trustworthy before it asks for anything.</dd></div><div><dt>Where it helps</dt><dd>Developers, ads and pitch decks can all work from the same colours, type and rules.</dd></div><div><dt>As a UX designer</dt><dd>Every colour has a job. I decide that once, and each new screen gets easier.</dd></div></dl>
 
               <div class="mm-ch"><span>03</span><h4>Listening before drawing</h4></div>
               <p class="ev-p">The brand gave us a face. It didn’t tell us what to build. So I sat down with salaried colleagues who file every year and asked them how it really goes. Nobody hated tax. They hated not knowing, and paying someone else so they wouldn’t have to.</p>
@@ -3060,6 +3193,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 </figure>
               </div>
               <p class="mm-note">The bus stop screen buzzes now and then, like a real one at night. Mockups made for this case study, not real placements. Photos from Unsplash.</p>
+                <dl class="why"><div><dt>Why mockups</dt><dd>A logo on white always looks fine. A street, a dark bus stop and a hand show if it holds up.</dd></div><div><dt>Where it helps</dt><dd>In a pitch, a launch post or an ad idea, long before anything is printed.</dd></div><div><dt>As a UX designer</dt><dd>People react better to something they can picture than to a screen on a blank artboard.</dd></div></dl>
 
               <div class="mm-ch"><span>05</span><h4>Where we are: the product</h4></div>
               <p class="ev-p">Seven parts, each answering one question a salaried person actually asks. Pick one to put it on the laptop.</p>
@@ -3111,6 +3245,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 </div>
                 <p class="mm-note">Pixel characters from free sprite packs.</p>
               </div>
+                <dl class="why"><div><dt>Why a character</dt><dd>Tax feels like a chore. Someone walking your path turns it into steps you can finish.</dd></div><div><dt>Where it helps</dt><dd>In onboarding, in reminders and in the moments worth celebrating, like a finished return.</dd></div><div><dt>As a UX designer</dt><dd>Motivation is part of usability. People keep going when they can see themselves moving.</dd></div></dl>
 
               <div class="mm-ch"><span>07</span><h4>Now being built</h4></div>
               <p class="ev-p">Developers are now building MoneyMitra from these designs. Their style tokens say the values were taken directly from the app prototype, not worked out again.</p>
@@ -3143,7 +3278,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
               <div class="mm-ch"><span>08</span><h4>Where we go</h4></div>
               <p class="ev-p">All year, not just in July. Next comes Mitra Watch, which follows tax news for you, a companion in eight languages and the full app on your phone.</p>
               <figure class="mmw" data-in>
-                <div class="mmw-scr"><img src="case/mm/d-news.webp" width="1600" height="1000" alt="Mitra Watch: what’s changed that matters to you" loading="lazy"><i class="mmw-hole"></i><div class="mmw-np"><img src="case/mm/w-times.webp" width="1000" height="679" alt="The Mitra Times, a sample edition: a new tax clarification on deductions" loading="lazy"></div></div>
+                <div class="mmw-scr"><img src="case/mm/d-news.webp" width="1600" height="1000" alt="Mitra Watch: what’s changed that matters to you" loading="lazy"><i class="mmw-hole"></i><i class="mmw-sh"></i><div class="mmw-np"><span class="mmw-fl"><span class="mmw-tl"><img src="case/mm/w-times.webp" width="1000" height="679" alt="The Mitra Times, a sample edition: a new tax clarification on deductions" loading="lazy"></span></span></div></div>
               </figure>
               <p class="mm-note">Mitra Watch turns a rule change into a one page story about your money. The updates shown are sample content.</p>
               <div class="mml" data-mml>
@@ -3243,21 +3378,23 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
                 <ol class="evs-list" aria-label="Episodes"><li><button type="button" data-src="case/env/itt-1.mp4" data-poster="case/env/itt-1.webp" aria-pressed="true"><img src="case/env/itt-1-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Teaser 1</small><b>Something’s coming</b></span><time>0:11</time><i></i></button></li><li><button type="button" data-src="case/env/itt-2.mp4" data-poster="case/env/itt-2.webp" aria-pressed="false"><img src="case/env/itt-2-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Teaser 2</small><b>Who’s in charge?</b></span><time>0:12</time><i></i></button></li><li><button type="button" data-src="case/env/itt-3.mp4" data-poster="case/env/itt-3.webp" aria-pressed="false"><img src="case/env/itt-3-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 1</small><b>The new boss</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-4.mp4" data-poster="case/env/itt-4.webp" aria-pressed="false"><img src="case/env/itt-4-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 2</small><b>Blind spot</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-5.mp4" data-poster="case/env/itt-5.webp" aria-pressed="false"><img src="case/env/itt-5-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 3</small><b>Tiny tweaks</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-6.mp4" data-poster="case/env/itt-6.webp" aria-pressed="false"><img src="case/env/itt-6-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 4</small><b>The sneaky note</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-7.mp4" data-poster="case/env/itt-7.webp" aria-pressed="false"><img src="case/env/itt-7-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 5</small><b>The day the town stopped</b></span><time>0:36</time><i></i></button></li><li><button type="button" data-src="case/env/itt-8.mp4" data-poster="case/env/itt-8.webp" aria-pressed="false"><img src="case/env/itt-8-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 6</small><b>Meet Envelope</b></span><time>0:40</time><i></i></button></li><li><button type="button" data-src="case/env/itt-9.mp4" data-poster="case/env/itt-9.webp" aria-pressed="false"><img src="case/env/itt-9-t.webp" width="150" height="200" alt="" loading="lazy"><span><small>Part 7</small><b>AI proposes, Envelope governs</b></span><time>0:42</time><i></i></button></li></ol>
               </div>
 
-              <div class="ev-hrow"><div><h4 class="ev-h">Reels and stories</h4><p class="ev-p"><span class="ev-hov">Hover a reel to play it.</span><span class="ev-tap">Tap a reel to play it.</span></p></div><div class="ev-nav"><button type="button" data-dir="-1" aria-label="Scroll back">‹</button><button type="button" data-dir="1" aria-label="Scroll forward">›</button></div></div>
+              <dl class="why"><div><dt>Why a toy town</dt><dd>Robot safety is hard to picture. A small town where things keep going wrong makes the rule easy to get.</dd></div><div><dt>Where it helps</dt><dd>To open a demo, to explain the product to a new team, or to carry a launch across nine posts.</dd></div><div><dt>As a UX designer</dt><dd>Explaining a complex system simply is my job on every screen. Here I did it as a story.</dd></div></dl>
+                <div class="ev-hrow"><div><h4 class="ev-h">Reels and stories</h4><p class="ev-p"><span class="ev-hov">Hover a reel to play it.</span><span class="ev-tap">Tap a reel to play it.</span></p></div><div class="ev-nav"><button type="button" data-dir="-1" aria-label="Scroll back">‹</button><button type="button" data-dir="1" aria-label="Scroll forward">›</button></div></div>
               <div class="evr"><figure class="evr-c" data-src="case/env/reel-1.mp4" tabindex="0" role="button" aria-label="Play reel 1, Logo match cut"><div class="evr-m"><img src="case/env/reel-1.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:08</span></div><figcaption><b>Logo match cut</b><span>Reel 1</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-2.mp4" tabindex="0" role="button" aria-label="Play reel 2, Robot moves"><div class="evr-m"><img src="case/env/reel-2.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:19</span></div><figcaption><b>Robot moves</b><span>Reel 2</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-3.mp4" tabindex="0" role="button" aria-label="Play reel 3, Identity intro"><div class="evr-m"><img src="case/env/reel-3.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:06</span></div><figcaption><b>Identity intro</b><span>Reel 3</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-4.mp4" tabindex="0" role="button" aria-label="Play reel 4, We check"><div class="evr-m"><img src="case/env/reel-4.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:15</span></div><figcaption><b>We check</b><span>Reel 4</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-5.mp4" tabindex="0" role="button" aria-label="Play reel 5, Safety layer"><div class="evr-m"><img src="case/env/reel-5.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:25</span></div><figcaption><b>Safety layer</b><span>Reel 5</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-6.mp4" tabindex="0" role="button" aria-label="Play reel 6, Robot rush"><div class="evr-m"><img src="case/env/reel-6.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:20</span></div><figcaption><b>Robot rush</b><span>Reel 6</span></figcaption></figure><figure class="evr-c" data-src="case/env/reel-7.mp4" tabindex="0" role="button" aria-label="Play reel 7, Year checked"><div class="evr-m"><img src="case/env/reel-7.webp" width="540" height="960" alt="" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="evr-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>0:34</span></div><figcaption><b>Year checked</b><span>Reel 7</span></figcaption></figure><figure class="evr-c evr-story" tabindex="0" role="button" aria-label="Qubit Wrapped: show the next slide"><div class="evr-m"><span class="evr-seg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><img src="case/env/story-qw-1.webp" width="540" height="960" alt="Qubit Wrapped, a year in review story for the team" class="on" loading="lazy"><img src="case/env/story-qw-2.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-3.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-4.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-5.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-6.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-7.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-8.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-qw-9.webp" width="540" height="960" alt="" loading="lazy"><span class="evr-pl">9 slides</span></div><figcaption><b>Qubit Wrapped</b><span>Story</span></figcaption></figure><figure class="evr-c evr-story" tabindex="0" role="button" aria-label="Robot Wrapped: show the next slide"><div class="evr-m"><span class="evr-seg"><i></i><i></i><i></i><i></i></span><img src="case/env/story-rw-1.webp" width="540" height="960" alt="Robot Wrapped: a robot arm’s year in review" class="on" loading="lazy"><img src="case/env/story-rw-2.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-rw-3.webp" width="540" height="960" alt="" loading="lazy"><img src="case/env/story-rw-4.webp" width="540" height="960" alt="" loading="lazy"><span class="evr-pl">4 slides</span></div><figcaption><b>Robot Wrapped</b><span>Story, four options</span></figcaption></figure></div>
 
               <h4 class="ev-h">Posts</h4>
               <p class="ev-p">Eight posts and their options. Click one to flip through them.</p>
               <div class="evq"><button type="button" class="evq-s" data-name="The quadrant" aria-label="The quadrant, option 1 of 3. Show the next option"><span class="evq-st"><img src="case/env/post-2-1.webp" width="600" height="750" alt="A quadrant chart: which machines actually ask before they act" loading="lazy"><img src="case/env/post-2-2.webp" width="600" height="750" alt="The quadrant, option 2" loading="lazy"><img src="case/env/post-2-3.webp" width="600" height="750" alt="The quadrant, option 3" loading="lazy"></span><span class="evq-cap"><b>The quadrant</b><small><em>1</em> / 3</small></span></button><button type="button" class="evq-s" data-name="Meet" aria-label="Meet, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-3-1.webp" width="600" height="750" alt="An illustrated poster: meet the night shift, a worker beside a small robot" loading="lazy"><img src="case/env/post-3-2.webp" width="600" height="750" alt="Meet, option 2" loading="lazy"><img src="case/env/post-3-3.webp" width="600" height="750" alt="Meet, option 3" loading="lazy"><img src="case/env/post-3-4.webp" width="600" height="750" alt="Meet, option 4" loading="lazy"></span><span class="evq-cap"><b>Meet</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="The rant tweet" aria-label="The rant tweet, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-4-1.webp" width="600" height="750" alt="A mock tweet from Lonely Robot Arm" loading="lazy"><img src="case/env/post-4-2.webp" width="600" height="750" alt="The rant tweet, option 2" loading="lazy"><img src="case/env/post-4-3.webp" width="600" height="750" alt="The rant tweet, option 3" loading="lazy"><img src="case/env/post-4-4.webp" width="600" height="750" alt="The rant tweet, option 4" loading="lazy"></span><span class="evq-cap"><b>The rant tweet</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="The email screenshot" aria-label="The email screenshot, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-5-1.webp" width="600" height="750" alt="A mock email in which a robot arm resigns" loading="lazy"><img src="case/env/post-5-2.webp" width="600" height="750" alt="The email screenshot, option 2" loading="lazy"><img src="case/env/post-5-3.webp" width="600" height="750" alt="The email screenshot, option 3" loading="lazy"><img src="case/env/post-5-4.webp" width="600" height="750" alt="The email screenshot, option 4" loading="lazy"></span><span class="evq-cap"><b>The email screenshot</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="The call grid" aria-label="The call grid, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-6-1.webp" width="600" height="750" alt="A video call grid of AI agents with Qubit as the host" loading="lazy"><img src="case/env/post-6-2.webp" width="600" height="750" alt="The call grid, option 2" loading="lazy"><img src="case/env/post-6-3.webp" width="600" height="750" alt="The call grid, option 3" loading="lazy"><img src="case/env/post-6-4.webp" width="600" height="750" alt="The call grid, option 4" loading="lazy"></span><span class="evq-cap"><b>The call grid</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="Credit card tweet" aria-label="Credit card tweet, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-7-1.webp" width="600" height="750" alt="A mock tweet: Qubit paused the company credit card used for robot repairs" loading="lazy"><img src="case/env/post-7-2.webp" width="600" height="750" alt="Credit card tweet, option 2" loading="lazy"><img src="case/env/post-7-3.webp" width="600" height="750" alt="Credit card tweet, option 3" loading="lazy"><img src="case/env/post-7-4.webp" width="600" height="750" alt="Credit card tweet, option 4" loading="lazy"></span><span class="evq-cap"><b>Credit card tweet</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="Bad maths tweet" aria-label="Bad maths tweet, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-8-1.webp" width="600" height="750" alt="A mock tweet doing bad maths about a robot arm’s speed" loading="lazy"><img src="case/env/post-8-2.webp" width="600" height="750" alt="Bad maths tweet, option 2" loading="lazy"><img src="case/env/post-8-3.webp" width="600" height="750" alt="Bad maths tweet, option 3" loading="lazy"><img src="case/env/post-8-4.webp" width="600" height="750" alt="Bad maths tweet, option 4" loading="lazy"></span><span class="evq-cap"><b>Bad maths tweet</b><small><em>1</em> / 4</small></span></button><button type="button" class="evq-s" data-name="Still needed" aria-label="Still needed, option 1 of 4. Show the next option"><span class="evq-st"><img src="case/env/post-9-1.webp" width="600" height="750" alt="A type poster: humans are still needed" loading="lazy"><img src="case/env/post-9-2.webp" width="600" height="750" alt="Still needed, option 2" loading="lazy"><img src="case/env/post-9-3.webp" width="600" height="750" alt="Still needed, option 3" loading="lazy"><img src="case/env/post-9-4.webp" width="600" height="750" alt="Still needed, option 4" loading="lazy"></span><span class="evq-cap"><b>Still needed</b><small><em>1</em> / 4</small></span></button></div>
 
-              <p class="ev-note"><b>How it was made.</b> In code, with Claude Code. The films are web pages rendered to video with HyperFrames, and the toy town was built in Blender and rendered with Three.js.</p>
+              <dl class="why"><div><dt>Why so many options</dt><dd>People decide in a moment if they stop scrolling. With options, you can compare and pick the one that stops them.</dd></div><div><dt>Where it helps</dt><dd>In a launch week: teaser, explainer, proof and recap, all in one look.</dd></div><div><dt>As a UX designer</dt><dd>Attention is the first step of any flow, so I study what makes people stop.</dd></div></dl>
+                <p class="ev-note"><b>How it was made.</b> In code, with Claude Code. The films are web pages rendered to video with HyperFrames, and the toy town was built in Blender and rendered with Three.js.</p>
               <details class="ev-cred"><summary>Credits</summary>
                 <p>Person in the cell uses 3D models under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, all modified: <a href="https://sketchfab.com/3d-models/robotic-arm-c9e685c4affd40c9ab4ce2fea549b7ce" target="_blank" rel="noopener">Robotic Arm</a> by Patrick Gallagher, <a href="https://sketchfab.com/3d-models/pete-14cb64770751479094e2ca07fb5e4793" target="_blank" rel="noopener">Pete</a> by drifter33, <a href="https://sketchfab.com/3d-models/simple-factory-scene-804fbe0cd1fa44fa9ca86ae42c82d63d" target="_blank" rel="noopener">Simple Factory Scene</a> by Pickeri, <a href="https://sketchfab.com/3d-models/simple-rubber-conveyor-0819b51c59c3407cb98f0e2c75029e30" target="_blank" rel="noopener">Simple rubber conveyor</a> by scailman, <a href="https://sketchfab.com/3d-models/robotic-manipulator-0fd88ae6662745c9a73e28afc9991be4" target="_blank" rel="noopener">Robotic Manipulator</a> by Makke, <a href="https://sketchfab.com/3d-models/robotic-arm-bf82d2c6b8ff4ac183098d51b7cc4896" target="_blank" rel="noopener">Robotic Arm</a> by SLASH / RENDAR, <a href="https://sketchfab.com/3d-models/robotic-arm-brazo-robotico-e10b8ba5105b4d5c9ff5ba3de5e649c3" target="_blank" rel="noopener">Robotic Arm, Brazo Robotico</a> by pcorralr and <a href="https://sketchfab.com/3d-models/black-honey-robotic-arm-c50671f2a8e74de2a2e687103fdc93ab" target="_blank" rel="noopener">Black Honey, Robotic Arm</a> by re1monsen. Worker animation by Quaternius (CC0).</p>
                 <p>Every move checked uses a stand drill engraving from the Wellcome Collection (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). The We check reel uses sounds by <a href="https://freesound.org/people/baryy/sounds/163412" target="_blank" rel="noopener">baryy</a> (CC BY 3.0), <a href="https://freesound.org/people/WaveAdventurer/sounds/182023" target="_blank" rel="noopener">WaveAdventurer</a> and <a href="https://freesound.org/people/bone666138/sounds/198850" target="_blank" rel="noopener">bone666138</a> (CC BY 4.0). Star us on GitHub uses photos from Unsplash. All other music and sounds are CC0.</p>
               </details>
             </div>
           </article>
-          <article class="cf-tile rv" style="--k:4">
+          <article class="cf-tile rv cf-go" style="--k:4" tabindex="0" role="button" aria-expanded="false" data-pid="aetherion" data-logo="case/calfus/logo-aetherion.webp" aria-label="Open Aetherion">
             <div class="cf-stage cf-canvas" aria-hidden="true">
               <div class="fr fr1"><i class="s-nav"></i><i class="s-hero"></i><i class="s-t1"></i><i class="s-t2"></i><i class="s-t3"></i><i class="s-c c1"></i><i class="s-c c2"></i><i class="s-c c3"></i></div>
               <div class="fr fr2"><i class="s-bar"></i><i class="s-img"></i><i class="s-l l1"></i><i class="s-l l2"></i><i class="s-l l3"></i><i class="s-btn"></i></div>
@@ -3271,11 +3408,25 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
               <h3>Aetherion</h3>
               <p>Calfus’s agentic AI platform for enterprise teams. I worked across it in Figma: user research, agent-building flows, run states and the design system.</p>
             </div>
+            <div class="cfp" data-panel aria-label="Aetherion in detail">
+              <div class="cfp-head"><div class="cfp-id"><img class="cfp-logo" src="case/calfus/logo-aetherion.webp" alt="" width="96" height="96"><div><span class="cfp-k">Agentic AI platform · Figma</span><h3>Aetherion</h3></div></div><button type="button" class="cfp-x" data-close>Hide <i>×</i></button></div>
+              <p class="cfp-one">I also did design work on Aetherion, Calfus’s agentic AI platform for enterprise teams.</p>
+            </div>
           </article>
 
 
 
 
+        </div>
+      </section>
+      <section class="cs-sec" data-toc="Why films and 3D">
+        <h2 class="cs-h rv">Why films <span class="m">and</span> 3D?</h2>
+        <p class="cs-p rv">I’m a UX designer first. People often meet a product in a film, a post or a landing page before they ever open it, so I design that moment too.</p>
+        <div class="cf-how">
+          <div class="rv" style="--k:0"><i class="px" data-px="cursor"></i><h3>Before it’s built</h3><p>A clickable concept or a short film lets a team feel an idea before anyone writes the real code.</p></div>
+          <div class="rv" style="--k:1"><i class="px" data-px="spark"></i><h3>At launch</h3><p>One 3D model and one brand board can feed the trailer, the site, the icon and the posts, so everything matches.</p></div>
+          <div class="rv" style="--k:2"><i class="px" data-px="phone"></i><h3>After launch</h3><p>The same pieces can come back as onboarding, help clips and update posts.</p></div>
+          <div class="rv" style="--k:3"><i class="px" data-px="flow"></i><h3>In my UX work</h3><p>Motion, pacing and character are feedback. They show people what just happened and what comes next.</p></div>
         </div>
       </section>
       <section class="cs-sec" data-toc="How I work">
@@ -3287,9 +3438,9 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
           <div class="rv" style="--k:3"><i class="px" data-px="frame"></i><h3>Owning the look</h3><p>On Argos and Tokenfall the visual side was mine: the pets, the characters and the design language.</p></div>
         </div>
       </section>
-      <section class="cs-sec" data-toc="More soon">
-        <h2 class="cs-h rv">The full story <span class="m">is on its</span> way.</h2>
-        <p class="cs-p rv">Longer write-ups for Argos and Tokenfall are coming next. Until then, ask me about any of them.</p>
+      <section class="cs-sec" data-toc="Ask me">
+        <h2 class="cs-h rv">Want <span class="m">the longer</span> version?</h2>
+        <p class="cs-p rv">There is more behind Argos and Tokenfall than fits on a page. Ask me about any of these projects.</p>
         <div class="cs-actions rv"><a class="btn btn-sm" href="mailto:a9ulqop@gmail.com?subject=Your%20work%20at%20Calfus">Ask me about it <i data-ic="r"></i></a></div>
       </section>
     </div>
@@ -6330,12 +6481,13 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     const h5 = t => [...panel.querySelectorAll('h5')].find(h => h.textContent.trim() === t);
     const named = sel => [...panel.querySelectorAll(sel)].map(el => [el.textContent.trim(), el]);
     const secs = [['Overview', head]].concat(
-      pid === 'argos' ? [['My part', h5('My part')], ['Chonky’s wardrobe', h5('Chonky’s wardrobe')]] :
+      pid === 'argos' ? [['My part', h5('My part')]].concat(['Research', 'Concepts', 'Chonky in 3D', 'Chonky’s wardrobe', 'Landing page', 'The icon'].map(t => [t, q(`section.agx[aria-label="${t}"]`)])) :
       pid === 'tokenfall' ? [['My part', h5('My part')], ['How this was made', h5('How this was made')], ['The brand', h5('The brand')]] :
       pid === 'moneymitra' ? named('.mm-ch h4').concat([['Credits', h5('Credits')]]) :
       [['My part', h5('My part')]].concat(named('.ev-h'), [['Credits', h5('Credits')]])
     ).filter(x => x[1]);
     const toc = q('.cs-toc');
+    toc.parentElement.classList.toggle('no-toc', secs.length < 2);
     toc.innerHTML = '<p>Contents</p>' + secs.map((x, i) => `<button type="button" data-cfgo="${i}"><i>${String(i + 1).padStart(2, '0')}</i>${x[0]}</button>`).join('');
     toc.onclick = e => { const b = e.target.closest('[data-cfgo]'); if (b) caseEl.scrollTo({ top: secs[+b.dataset.cfgo][1].getBoundingClientRect().top + caseEl.scrollTop - 84, behavior: reduce ? 'auto' : 'smooth' }); };
     cfOpen = { tile, panel, host, ph: document.createComment('panel'), saved: [caseSecs, caseToc] };
@@ -6375,7 +6527,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     const t = e.target.closest('.cf-go'); if (t && caseEl.contains(t) && !cfOpen) gotoSub(t.dataset.pid);
   });
   document.addEventListener('keydown', e => {
-    if (cfOpen && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); gotoSub(''); return; }
+    if (cfOpen && !site && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); gotoSub(''); return; }
     const t = e.target.closest && e.target.closest('.cf-go'); if (t && !cfOpen && (e.key === 'Enter' || e.key === ' ') && e.target === t) { e.preventDefault(); gotoSub(t.dataset.pid); }
   }, true);
   // Argos launch film
@@ -6884,7 +7036,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
   };
   const FIGMA = 'https://www.figma.com/proto/LYr6Te0pe9xgsqDEn67alf/Hindu-Pilgrimage-tourism-High-Fidelity-link?page-id=0%3A1&node-id=38-437&starting-point-node-id=38%3A1586';
   const CASES = {
-    calfus:      { title:'Calfus',       line:'Internship 4.0 · Four projects, Jul 2026 – Current', cover:'calfus/cover.jpg?v=2', pos:'50% 50%', link:'', linkLabel:'' },
+    calfus:      { title:'Calfus',       line:'Internship 4.0 · Five projects, Jul 2026 – Current', cover:'calfus/cover.jpg?v=3', pos:'50% 50%', link:'', linkLabel:'' },
     spotlyte:    { title:'Spotlyte',     line:'Internship 3.0 · Event platform, under NDA',  cover:A+'cover-spotlyte.png',    pos:'0% 50%',  link:'https://spotlyte.live/home',   linkLabel:'Live site' },
     cadandcart:  { title:'Cad and Cart', line:'Internship 2.0 · SaaS dashboard redesign',      cover:A+'cover-cadandcart.png',  pos:'50% 50%', link:'https://www.cadandcart.com/', linkLabel:'Live site' },
     swaruchii:   { title:'Swaruchii',    line:'E-commerce · A Shopify store, live in 2 weeks', cover:A+'cover-swaruchii.png',   pos:'50% 50%', link:'https://www.swaruchii.in/',   linkLabel:'Live site' },
@@ -6983,6 +7135,17 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     });
   }
 
+  // covers that move: play only when seen, never for reduced motion or data saver, and not behind an open case study
+  const cvs = new Set(), cvPlay = v => {
+    const go = v.dataset.in && v.isConnected && (caseBody.contains(v) || !document.documentElement.classList.contains('case-open'));
+    if (!go) { v.pause(); return; }
+    if (!v.src) v.src = v.dataset.src;
+    v.play().then(() => v.classList.add('on')).catch(() => {});
+  };
+  const cvIO = !matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection || {}).saveData && new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.dataset.in = 1; else delete e.target.dataset.in; cvPlay(e.target); }), { threshold: .15 });
+  function coverLoops(root) { if (!cvIO) return; cvs.forEach(v => { if (!v.isConnected) { cvIO.unobserve(v); cvs.delete(v); } }); $$('.cvl', root).forEach(v => { cvs.add(v); cvIO.observe(v); }); }
+  coverLoops(document);
+  if (cvIO) new MutationObserver(() => cvs.forEach(cvPlay)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   function renderCase(slug) {
     const c = CASES[slug];
     stopPet();
@@ -7014,6 +7177,7 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     caseTitleEl = $('.cs-title', caseBody);
     initCaseBits();
     initCalfus(caseBody);
+    coverLoops(caseBody);
     initCadFilm(caseBody);
     initSpotFilm(caseBody);
     initTeerthFilm(caseBody);
@@ -7219,8 +7383,56 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
     }
     if (e.target.closest('[data-close]')) requestClose();
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && caseOpen) requestClose(); });
-  if (slugFromHash()) goCase(slugFromHash(), null);
+  /* ---------- a real page, opened on top of the case study ---------- */
+  // The case study stays loaded underneath, so closing it lands on the same spot. Browser Back closes it too.
+  let site = null;
+  function openSite(s) {
+    if (site) return;
+    const box = document.createElement('div'), from = document.activeElement;
+    box.className = 'site'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', s.title);
+    box.innerHTML = '<div class="site-bar"><button type="button" class="case-back">' + caseBack.querySelector('svg').outerHTML + 'Back to portfolio</button><b></b><a class="case-back" target="_blank" rel="noopener" aria-label="Open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div><div class="site-view"><img src="case/calfus/argos-icon.webp" alt=""><iframe></iframe></div>';
+    const frame = box.querySelector('iframe'), back = box.querySelector('button');
+    box.querySelector('b').textContent = frame.title = s.title;
+    box.querySelector('a').href = frame.src = s.src;
+    frame.addEventListener('load', () => { box.classList.add('ready'); frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeSite(); }); });
+    setTimeout(() => box.classList.add('ready'), 3000); // on a slow line, show what is there so far
+    back.addEventListener('click', closeSite);
+    // nothing plays or paints behind it
+    const playing = [...document.querySelectorAll('video,audio')].filter(m => !m.paused);
+    playing.forEach(m => m.pause());
+    caseEl.inert = true;
+    site = { box, from, playing, hide: setTimeout(() => { caseEl.style.visibility = 'hidden'; }, 450) };
+    document.body.appendChild(box);
+    box.getBoundingClientRect(); // lay it out once, so the way in is animated
+    box.classList.add('on');
+    back.focus({ preventScroll: true });
+  }
+  function dropSite() {
+    if (!site) return;
+    const { box, from, playing, hide } = site; site = null;
+    clearTimeout(hide); caseEl.style.visibility = ''; caseEl.inert = false;
+    box.inert = true; box.classList.remove('on');
+    playing.forEach(m => { if (m.isConnected) m.play().catch(() => {}); });
+    if (from && from.isConnected) from.focus({ preventScroll: true });
+    setTimeout(() => box.remove(), reduce ? 0 : 420);
+  }
+  function closeSite() {
+    if (!site) return;
+    dropSite();
+    if (history.state && history.state.site) history.back();
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-site]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const s = { src: a.dataset.site, title: a.dataset.title };
+    history.pushState({ ...history.state, site: s }, '');
+    openSite(s);
+  }, true);
+  addEventListener('popstate', () => { const s = history.state && history.state.site; if (!s) dropSite(); else if (caseOpen) openSite(s); });
+
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (site) closeSite(); else if (caseOpen) requestClose(); });
+  if (slugFromHash()) { goCase(slugFromHash(), null); if (history.state && history.state.site) openSite(history.state.site); }
 
   /* ---------- loop ---------- */
   let lastY = scrollY, scrollDirty = true;
@@ -7245,10 +7457,10 @@ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){if(!seen||!v.pa
 </script>
 <script>document.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;const k=b.dataset.lane;if(k==='mm'){const t=document.getElementById('cf-mm');if(!t)return;t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}else{const o=document.querySelector('[aria-label="'+k+'"]:not([data-lane])');if(o)o.click();}});</script>
 <script>
-// project thumbnails on the Calfus page: hover plays the clip or runs Golu's moves; touch screens play them when in view
+// project thumbnails on the Calfus page: hover plays the clip or runs Chonky's moves; touch screens play them when in view
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover: none)').matches;
-  const G = n => 'case/calfus/golu/' + n + '.gif';
+  const G = n => 'case/calfus/pet/' + n + '.gif';
   const M = [['wave_hello','Waves hello'],['type_mode','Types for you'],['call_talk','Joins your call'],['notice_aha','Spots what you missed'],['jump_up','Jumps for joy']];
   const wire = st => {
     if (st.dataset.wired) return; st.dataset.wired = 1;
@@ -7276,6 +7488,13 @@ window.initMM = root => {
   // reveal once: adds .in and fires mm:in
   const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); e.target.dispatchEvent(new Event('mm:in')); }), { threshold: .35 });
   $$('[data-in]').forEach(x => seen.observe(x));
+  $$('.mmw').forEach(w => {
+    new IntersectionObserver(es => w.classList.toggle('on', es[es.length - 1].isIntersecting)).observe(w);
+    if (!matchMedia('(hover:hover)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const lean = (x, y) => { w.style.setProperty('--px', x); w.style.setProperty('--py', y); };
+    w.addEventListener('pointermove', e => { const r = w.getBoundingClientRect(); lean(((e.clientX - r.left) / r.width * 2 - 1).toFixed(3), ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+    w.addEventListener('pointerleave', () => lean(0, 0));
+  });
   const tabKeys = (list, tabs, go) => list.addEventListener('keydown', e => {
     const i = tabs.indexOf(document.activeElement); if (i < 0) return;
     const k = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
